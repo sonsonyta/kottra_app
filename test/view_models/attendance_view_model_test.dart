@@ -1121,14 +1121,14 @@ void main() {
           autoAbsent: auto,
         );
 
-    test('an auto-absent does not block checking in', () async {
+    test('an auto-absent blocks checking in', () async {
       final viewModel = await build(
         now: local(3, 9, 30),
         start: '08:00',
         end: '17:00',
         history: [absentToday(auto: true)],
       );
-      expect(viewModel.isAbsent, isFalse);
+      expect(viewModel.isAbsent, isTrue);
       expect(viewModel.isCheckedIn, isFalse);
       viewModel.dispose();
     });

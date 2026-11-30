@@ -106,8 +106,8 @@ class AttendanceRecord {
   /// missed check-out deduction.
   final bool missedCheckOutExcused;
 
-  /// True for an Absent written by the auto-absent job. The employee can
-  /// still check in; the check-in replaces this record.
+  /// True for an Absent written by the auto-absent job. It blocks the
+  /// employee's own check-in; a manager checking them in replaces it.
   final bool autoAbsent;
 
   final LeaveType? leaveType;

@@ -530,11 +530,9 @@ class AttendanceViewModel extends ChangeNotifier {
 
   bool get isOnLeave => _todayRecord?.status == AttendanceStatus.leave;
 
-  /// Absent and unable to check in. An auto-absent doesn't count: checking in
-  /// late replaces it.
-  bool get isAbsent =>
-      _todayRecord?.status == AttendanceStatus.absent &&
-      !_todayRecord!.autoAbsent;
+  /// Absent and unable to check in, including an auto-absent: past the
+  /// store's grace period only a manager can check the employee in.
+  bool get isAbsent => _todayRecord?.status == AttendanceStatus.absent;
   bool get isDayOff => _todayRecord?.status == AttendanceStatus.dayOff;
   AttendanceRecord? get todayRecord => _todayRecord;
 
