@@ -12,6 +12,7 @@ import 'package:kottra_app/models/early_leave_request.dart';
 import 'package:kottra_app/models/late_excuse_request.dart';
 import 'package:kottra_app/models/leave_request.dart';
 import 'package:kottra_app/models/salary_advance.dart';
+import 'package:kottra_app/models/staff_coverage.dart';
 import 'package:kottra_app/services/actor_name_service.dart';
 import 'package:kottra_app/services/attendance_service.dart';
 import 'package:kottra_app/services/employee_service.dart';
@@ -59,10 +60,14 @@ class StoreManagementViewModel extends ChangeNotifier {
            selfAttendanceFactory ??
            ((identity) => AttendanceViewModel(identity: identity)) {
     _selectedDate = _startOfToday();
+    _homeDate = _selectedDate;
     _displayName = _firebaseAuth.currentUser?.displayName;
     _loadNotificationPref();
     _subscribeUser();
     _subscribeAttendance();
+    _subscribeHome();
+    _scheduleMidnight();
+    _subscribeEmployees();
     _subscribeLeaves();
     _subscribeLateExcuses();
     if (FeatureFlags.enableEarlyLeave) _subscribeEarlyLeave();
@@ -434,21 +439,116 @@ class StoreManagementViewModel extends ChangeNotifier {
   List<AttendanceRecord> get attendance => _attendance;
   bool get attendanceLoading => _attendanceLoading;
 
-  // Summary counts for the currently loaded day (drives the Home stat row).
+  // ── Home stat row ──────────────────────────────────────────────────────
+  //
+  // Home has its own day, apart from the one picked on the Attendance tab.
+  // It starts on today and the manager can change it from Home.
+
+  StreamSubscription<List<AttendanceRecord>>? _homeSub;
+  Timer? _midnightTimer;
+  late DateTime _homeDate;
+  List<AttendanceRecord> _homeAttendance = const [];
+  bool _homeLoading = true;
+
+  DateTime get homeDate => _homeDate;
+  bool get homeLoading => _homeLoading;
+
+  /// Whether Home shows today, so "on shift" means still working rather than
+  /// never checked out.
+  bool get isHomeDateToday => _homeDate == _startOfToday();
+
   // A late arrival still counts as showing up, so present includes late.
-  int get presentCount => _attendance
+  int get presentCount => _homeAttendance
       .where(
         (r) =>
             r.status == AttendanceStatus.present ||
             r.status == AttendanceStatus.late,
       )
       .length;
-  int get lateCount =>
-      _attendance.where((r) => r.status == AttendanceStatus.late).length;
-  int get absentCount =>
-      _attendance.where((r) => r.status == AttendanceStatus.absent).length;
-  int get leaveCount =>
-      _attendance.where((r) => r.status == AttendanceStatus.leave).length;
+  int get lateCount => _homeCount(AttendanceStatus.late);
+  int get absentCount => _homeCount(AttendanceStatus.absent);
+  int get leaveCount => _homeCount(AttendanceStatus.leave);
+  int get dayOffCount => _homeCount(AttendanceStatus.dayOff);
+  int get holidayCount => _homeCount(AttendanceStatus.holiday);
+
+  int _homeCount(AttendanceStatus status) =>
+      _homeAttendance.where((r) => r.status == status).length;
+
+  void setHomeDate(DateTime date) {
+    final normalized = DateTime(date.year, date.month, date.day);
+    if (normalized == _homeDate) return;
+    _homeDate = normalized;
+    _subscribeHome();
+    notifyListeners();
+  }
+
+  void _subscribeHome() {
+    _homeSub?.cancel();
+    _homeLoading = true;
+    _homeSub = _attendanceService
+        .streamStoreAttendanceByDate(storeId, _homeDate)
+        .listen(
+          (records) {
+            _homeAttendance = records;
+            _homeLoading = false;
+            notifyListeners();
+          },
+          onError: (Object e) {
+            debugPrint('Error streaming Home attendance: $e');
+            _homeLoading = false;
+            notifyListeners();
+          },
+        );
+  }
+
+  /// At each midnight, moves Home to the new day if it was showing today, so
+  /// a dashboard left open overnight stays on today.
+  void _scheduleMidnight() {
+    _midnightTimer?.cancel();
+    final now = DateTime.now();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    _midnightTimer = Timer(nextMidnight.difference(now), () {
+      final yesterday = DateTime(
+        nextMidnight.year,
+        nextMidnight.month,
+        nextMidnight.day - 1,
+      );
+      if (_homeDate == yesterday) setHomeDate(nextMidnight);
+      _scheduleMidnight();
+    });
+  }
+
+  // ── Staff coverage ─────────────────────────────────────────────────────────
+
+  StreamSubscription<List<HREmployee>>? _employeesSub;
+  List<HREmployee> _employees = const [];
+  bool _employeesLoading = true;
+
+  bool get employeesLoading => _employeesLoading;
+
+  /// Active staff checked in, not checked in and on shift on [homeDate].
+  StaffCoverage get staffCoverage =>
+      StaffCoverage.compute(_employees, _homeAttendance);
+
+  // All employees, filtered to active in [StaffCoverage]: the status filter
+  // plus name ordering in streamActiveEmployees needs a composite index.
+  void _subscribeEmployees() {
+    _employeesSub?.cancel();
+    _employeesSub = _employeeService
+        .streamAllEmployees(storeId)
+        .listen(
+          (employees) {
+            _employees = employees;
+            _employeesLoading = false;
+            notifyListeners();
+          },
+          onError: (Object e) {
+            debugPrint('Error streaming store employees: $e');
+            _employeesLoading = false;
+            notifyListeners();
+          },
+        );
+  }
 
   void setSelectedDate(DateTime date) {
     final normalized = DateTime(date.year, date.month, date.day);
@@ -695,6 +795,9 @@ class StoreManagementViewModel extends ChangeNotifier {
     _disposed = true;
     _userSub?.cancel();
     _attendanceSub?.cancel();
+    _homeSub?.cancel();
+    _midnightTimer?.cancel();
+    _employeesSub?.cancel();
     _leaveSub?.cancel();
     _lateSub?.cancel();
     _earlySub?.cancel();

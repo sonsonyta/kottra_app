@@ -25,6 +25,17 @@ class ManagementHomeTab extends StatelessWidget {
     return l10n.goodEvening;
   }
 
+  // Same range as the Attendance tab's picker.
+  Future<void> _pickHomeDate(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: viewModel.homeDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now().add(const Duration(days: 1)),
+    );
+    if (picked != null) viewModel.setHomeDate(picked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = appColors(context);
@@ -47,18 +58,43 @@ class ManagementHomeTab extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
               ],
-              Text(
-                DateFormat(
-                  'EEE, d MMM yyyy',
-                  dateLocale(context),
-                ).format(viewModel.selectedDate),
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: c.textSecondary,
+              // Home's own day: starts on today; tap to pick another.
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Tooltip(
+                  message: MaterialLocalizations.of(context).datePickerHelpText,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () => _pickHomeDate(context),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            DateFormat(
+                              'EEE, d MMM yyyy',
+                              dateLocale(context),
+                            ).format(viewModel.homeDate),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: c.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            Icons.calendar_month_rounded,
+                            size: 18,
+                            color: c.primary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 6),
               _SummaryStatRow(viewModel: viewModel),
               const SizedBox(height: 24),
               SectionHeaderText(text: l10n.manage, color: c),
@@ -247,54 +283,172 @@ class _SummaryStatRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = appColors(context);
     final l10n = AppLocalizations.of(context)!;
-    if (viewModel.attendanceLoading) {
+    if (viewModel.homeLoading) {
       return const SizedBox(
         height: 74,
         child: Center(child: CircularProgressIndicator()),
       );
     }
-    return Row(
+    final coverage = viewModel.staffCoverage;
+    final showCoverage = !viewModel.employeesLoading && coverage.totalStaff > 0;
+    final isToday = viewModel.isHomeDateToday;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: _StatChip(
+        if (showCoverage) ...[
+          _CoverageBar(
+            label: l10n.staffCheckedInSummary(
+              coverage.checkedIn,
+              coverage.totalStaff,
+            ),
+            ratio: coverage.checkedInRatio,
+          ),
+          const SizedBox(height: 12),
+        ],
+        _chipRow([
+          _StatChip(
             value: '${viewModel.presentCount}',
             label: l10n.present,
             color: c.success,
             background: c.successLight,
             icon: Icons.check_circle_outline_rounded,
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _StatChip(
+          _StatChip(
             value: '${viewModel.lateCount}',
             label: l10n.late,
             color: c.warning,
             background: c.warningLight,
             icon: Icons.access_time_rounded,
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _StatChip(
+          _StatChip(
             value: '${viewModel.absentCount}',
             label: l10n.absent,
             color: c.error,
             background: c.errorLight,
             icon: Icons.cancel_outlined,
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _StatChip(
+          _StatChip(
             value: '${viewModel.leaveCount}',
             label: l10n.leave,
             color: c.primary,
             background: c.infoLight,
             icon: Icons.calendar_today_rounded,
           ),
-        ),
+        ]),
+        const SizedBox(height: 10),
+        _chipRow([
+          _StatChip(
+            // Needs the employee list; a dash until it loads.
+            value: viewModel.employeesLoading
+                ? '–'
+                : '${coverage.notCheckedIn}',
+            label: l10n.notCheckedIn,
+            color: c.textSecondary,
+            background: c.surfaceMuted,
+            icon: Icons.person_search_rounded,
+          ),
+          // On a past day an open check-in was never closed.
+          isToday
+              ? _StatChip(
+                  value: viewModel.employeesLoading
+                      ? '–'
+                      : '${coverage.onShift}',
+                  label: l10n.onShift,
+                  color: c.success,
+                  background: c.successLight,
+                  icon: Icons.work_history_rounded,
+                )
+              : _StatChip(
+                  value: viewModel.employeesLoading
+                      ? '–'
+                      : '${coverage.onShift}',
+                  label: l10n.missedCheckOut,
+                  color: c.warning,
+                  background: c.warningLight,
+                  icon: Icons.logout_rounded,
+                ),
+          _StatChip(
+            value: '${viewModel.dayOffCount}',
+            label: l10n.dayOff,
+            color: c.primary,
+            background: c.infoLight,
+            icon: Icons.weekend_rounded,
+          ),
+          _StatChip(
+            value: '${viewModel.holidayCount}',
+            label: l10n.holiday,
+            color: c.holiday,
+            background: c.holidayLight,
+            icon: Icons.celebration_rounded,
+          ),
+        ]),
       ],
+    );
+  }
+
+  /// Equal-width chips, all as tall as the tallest (a label may wrap).
+  Widget _chipRow(List<Widget> chips) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < chips.length; i++) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(child: chips[i]),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "12 of 15 staff checked in" with a progress bar.
+class _CoverageBar extends StatelessWidget {
+  const _CoverageBar({required this.label, required this.ratio});
+
+  final String label;
+  final double ratio;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = appColors(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.groups_rounded, color: c.primary, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: c.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: ratio,
+              minHeight: 6,
+              color: c.success,
+              backgroundColor: c.successLight,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -318,7 +472,7 @@ class _StatChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = appColors(context);
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(14),
@@ -335,7 +489,13 @@ class _StatChip extends StatelessWidget {
               color: c.textPrimary,
             ),
           ),
-          Text(label, style: TextStyle(fontSize: 11, color: c.textSecondary)),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 11, color: c.textSecondary),
+          ),
         ],
       ),
     );

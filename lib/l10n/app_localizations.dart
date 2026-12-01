@@ -1597,6 +1597,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update'**
   String get updateNow;
+
+  /// No description provided for @onShift.
+  ///
+  /// In en, this message translates to:
+  /// **'On Shift'**
+  String get onShift;
+
+  /// No description provided for @staffCheckedInSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{checkedIn} of {total} staff checked in'**
+  String staffCheckedInSummary(int checkedIn, int total);
 }
 
 class _AppLocalizationsDelegate

@@ -836,4 +836,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateNow => 'Update';
+
+  @override
+  String get onShift => 'On Shift';
+
+  @override
+  String staffCheckedInSummary(int checkedIn, int total) {
+    return '$checkedIn of $total staff checked in';
+  }
 }

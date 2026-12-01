@@ -263,5 +263,7 @@
   "updateWhatsNew": "អ្វីដែលថ្មី",
   "updateCurrentVersion": "កំណែបច្ចុប្បន្ន៖ {version}",
   "updateLater": "ពេលក្រោយ",
-  "updateNow": "ធ្វើបច្ចុប្បន្នភាព"
+  "updateNow": "ធ្វើបច្ចុប្បន្នភាព",
+  "onShift": "កំពុងធ្វើការ",
+  "staffCheckedInSummary": "បុគ្គលិក {checkedIn} នាក់ ក្នុងចំណោម {total} នាក់ បានកត់វត្តមានចូល"
 }

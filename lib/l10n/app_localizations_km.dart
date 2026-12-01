@@ -828,4 +828,12 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get updateNow => 'ធ្វើបច្ចុប្បន្នភាព';
+
+  @override
+  String get onShift => 'កំពុងធ្វើការ';
+
+  @override
+  String staffCheckedInSummary(int checkedIn, int total) {
+    return 'បុគ្គលិក $checkedIn នាក់ ក្នុងចំណោម $total នាក់ បានកត់វត្តមានចូល';
+  }
 }

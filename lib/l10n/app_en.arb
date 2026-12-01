@@ -400,5 +400,17 @@
     }
   },
   "updateLater": "Later",
-  "updateNow": "Update"
+  "updateNow": "Update",
+  "onShift": "On Shift",
+  "staffCheckedInSummary": "{checkedIn} of {total} staff checked in",
+  "@staffCheckedInSummary": {
+    "placeholders": {
+      "checkedIn": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }
