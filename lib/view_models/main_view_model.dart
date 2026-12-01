@@ -85,6 +85,13 @@ class MainViewModel extends ChangeNotifier {
           _employee = emp;
           notifyListeners();
 
+          // A Resigned or Terminated employee is signed out straight away;
+          // the router then sends them to the login screen.
+          if (emp != null && !emp.status.canSignIn) {
+            await _signOutDeactivated();
+            return;
+          }
+
           if (emp != null && !_fcmTokenSynced) {
             _fcmTokenSynced = true;
             try {
@@ -232,6 +239,19 @@ class MainViewModel extends ChangeNotifier {
   // ── Auth ─────────────────────────────────────────────────────────────────────
 
   Future<void> logout() => _authService.signOut();
+
+  bool _signingOutDeactivated = false;
+
+  Future<void> _signOutDeactivated() async {
+    if (_signingOutDeactivated) return;
+    _signingOutDeactivated = true;
+    SignOutNotice.set(deactivatedAccountMessage);
+    try {
+      await _authService.signOut();
+    } catch (e) {
+      debugPrint('Error signing out deactivated employee: $e');
+    }
+  }
 
   @override
   void dispose() {

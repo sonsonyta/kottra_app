@@ -3,6 +3,27 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:kottra_app/services/notification_service.dart';
 
+/// Message shown when a Resigned or Terminated employee is signed out, or is
+/// refused at sign-in.
+const String deactivatedAccountMessage =
+    'Your account is no longer active. Please contact your manager.';
+
+/// Why the app signed the user out on its own. The login screen shows it once.
+class SignOutNotice {
+  SignOutNotice._();
+
+  static String? _pending;
+
+  static void set(String message) => _pending = message;
+
+  /// Returns the pending message, if any, and clears it.
+  static String? take() {
+    final message = _pending;
+    _pending = null;
+    return message;
+  }
+}
+
 abstract class AuthServiceBase {
   Future<void> signInWithEmailPassword({
     required String email,

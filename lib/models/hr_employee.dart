@@ -13,6 +13,11 @@ enum EmployeeStatus {
 
   static EmployeeStatus fromString(String value) => EmployeeStatus.values
       .firstWhere((s) => s.value == value, orElse: () => EmployeeStatus.active);
+
+  /// Whether an employee with this status may use the app. Resigned and
+  /// Terminated employees are signed out and can't sign back in.
+  bool get canSignIn =>
+      this != EmployeeStatus.resigned && this != EmployeeStatus.terminated;
 }
 
 enum EmploymentType {

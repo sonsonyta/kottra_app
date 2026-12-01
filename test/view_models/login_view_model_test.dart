@@ -1,3 +1,4 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kottra_app/services/auth_service.dart';
 import 'package:kottra_app/view_models/login_view_model.dart';
@@ -120,6 +121,36 @@ void main() {
       expect(viewModel.errorMessage, 'Google login failed.');
       expect(viewModel.isLoading, isFalse);
 
+      viewModel.dispose();
+    });
+  });
+
+  group('LoginViewModel deactivated account', () {
+    test('shows the pending sign-out notice once', () {
+      SignOutNotice.set(deactivatedAccountMessage);
+
+      final first = LoginViewModel(authService: FakeAuthService());
+      final second = LoginViewModel(authService: FakeAuthService());
+
+      expect(first.errorMessage, deactivatedAccountMessage);
+      expect(second.errorMessage, isNull);
+      first.dispose();
+      second.dispose();
+    });
+
+    test('explains a token login refused for an inactive employee', () async {
+      final viewModel = LoginViewModel(
+        authService: FakeAuthService(
+          onTokenSignIn: (_) async => throw FirebaseFunctionsException(
+            code: 'failed-precondition',
+            message: 'Employee is not active.',
+          ),
+        ),
+      );
+      viewModel.tokenController.text = 'abc';
+
+      expect(await viewModel.loginWithToken(), isFalse);
+      expect(viewModel.errorMessage, deactivatedAccountMessage);
       viewModel.dispose();
     });
   });

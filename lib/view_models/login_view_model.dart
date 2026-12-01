@@ -5,7 +5,8 @@ import 'package:kottra_app/services/auth_service.dart';
 
 class LoginViewModel extends ChangeNotifier {
   LoginViewModel({AuthServiceBase? authService})
-    : _authService = authService ?? AuthService();
+    : _authService = authService ?? AuthService(),
+      _errorMessage = SignOutNotice.take();
 
   final AuthServiceBase _authService;
 
@@ -82,6 +83,11 @@ class LoginViewModel extends ChangeNotifier {
       return error.message ?? 'Firebase authentication failed.';
     }
     if (error is FirebaseFunctionsException) {
+      // consumeEmployeeLoginToken refuses employees who are no longer Active.
+      if (error.code == 'failed-precondition' &&
+          error.message == 'Employee is not active.') {
+        return deactivatedAccountMessage;
+      }
       return error.message ?? 'Cloud Function call failed.';
     }
     return error.toString().replaceFirst('Exception: ', '');

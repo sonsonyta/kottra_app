@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -52,11 +55,19 @@ class FakeAuthService implements AuthServiceBase {
   @override
   Future<void> signInWithEmployeeToken(String loginToken) async {}
 
+  int signOutCalls = 0;
+
   @override
-  Future<void> signOut() async {}
+  Future<void> signOut() async {
+    signOutCalls++;
+  }
 }
 
 class FakeEmployeeService implements EmployeeService {
+  FakeEmployeeService({this.employeeStream});
+
+  final Stream<HREmployee?>? employeeStream;
+
   @override
   Stream<List<HREmployee>> streamActiveEmployees(String storeId) =>
       Stream.value(const []);
@@ -67,7 +78,7 @@ class FakeEmployeeService implements EmployeeService {
 
   @override
   Stream<HREmployee?> streamEmployee(String storeId, String employeeId) =>
-      Stream.value(null);
+      employeeStream ?? Stream.value(null);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
@@ -162,6 +173,72 @@ void main() {
       expect(viewModel.userName, 'alex');
 
       await Future.delayed(Duration.zero);
+      viewModel.dispose();
+    });
+  });
+
+  group('MainViewModel deactivated employee', () {
+    HREmployee employeeWith(String status) => HREmployee.fromMap('e', {
+          'storeId': 's',
+          'firstName': 'A',
+          'lastName': 'B',
+          'employeeCode': 'E1',
+          'gender': 'Male',
+          'phoneNumber': '012',
+          'position': 'Staff',
+          'employmentType': 'Full-time',
+          'status': status,
+          'joinDate': Timestamp.fromDate(DateTime(2026, 1, 1)),
+          'basicSalary': 300,
+          'currency': 'USD',
+          'paymentMethod': 'Cash',
+          'createdAt': Timestamp.fromDate(DateTime(2026, 1, 1)),
+          'updatedAt': Timestamp.fromDate(DateTime(2026, 1, 1)),
+        });
+
+    MainViewModel buildViewModel(
+      FakeAuthService authService,
+      Stream<HREmployee?> employees,
+    ) =>
+        MainViewModel(
+          authService: authService,
+          firebaseAuth:
+              FakeFirebaseAuth(user: FakeUser(uid: 'hr_employee:s:e')),
+          employeeService: FakeEmployeeService(employeeStream: employees),
+          payslipService: FakePayslipService(),
+          payrollRunService: FakePayrollRunService(),
+          storeService: FakeStoreService(),
+        );
+
+    setUp(SignOutNotice.take);
+
+    for (final status in ['Resigned', 'Terminated']) {
+      test('signs out once when the employee becomes $status', () async {
+        final authService = FakeAuthService();
+        final controller = StreamController<HREmployee?>();
+        final viewModel = buildViewModel(authService, controller.stream);
+
+        controller.add(employeeWith(status));
+        controller.add(employeeWith(status));
+        await Future.delayed(Duration.zero);
+
+        expect(authService.signOutCalls, 1);
+        expect(SignOutNotice.take(), deactivatedAccountMessage);
+
+        await controller.close();
+        viewModel.dispose();
+      });
+    }
+
+    test('does not sign out an On Leave employee', () async {
+      final authService = FakeAuthService();
+      final viewModel =
+          buildViewModel(authService, Stream.value(employeeWith('On Leave')));
+      await Future.delayed(Duration.zero);
+
+      expect(authService.signOutCalls, 0);
+      expect(SignOutNotice.take(), isNull);
+
       viewModel.dispose();
     });
   });
