@@ -63,6 +63,7 @@ class FakeAttendanceService implements AttendanceService {
   String? lastAttendanceId;
   double? lastLatitude;
   double? lastLongitude;
+  double? lastAccuracyMeters;
   String? lastQrToken;
   String? lastCheckInPhotoUrl;
   String? lastCheckOutPhotoUrl;
@@ -90,6 +91,7 @@ class FakeAttendanceService implements AttendanceService {
     required String employeeId,
     double? latitude,
     double? longitude,
+    double? accuracyMeters,
     String? lateCheckInNote,
     String? earlyCheckOutNote,
     String? leaveNote,
@@ -103,6 +105,7 @@ class FakeAttendanceService implements AttendanceService {
     lastEmployeeId = employeeId;
     lastLatitude = latitude;
     lastLongitude = longitude;
+    lastAccuracyMeters = accuracyMeters;
     lastQrToken = qrToken;
     lastCheckInPhotoUrl = checkInPhotoUrl;
     lastClientCheckInAt = clientCheckInAt;
@@ -118,6 +121,7 @@ class FakeAttendanceService implements AttendanceService {
     required String employeeId,
     double? latitude,
     double? longitude,
+    double? accuracyMeters,
     String? lateCheckInNote,
     String? earlyCheckOutNote,
     String? leaveNote,
@@ -132,6 +136,7 @@ class FakeAttendanceService implements AttendanceService {
     lastAttendanceId = attendanceId;
     lastLatitude = latitude;
     lastLongitude = longitude;
+    lastAccuracyMeters = accuracyMeters;
     lastQrToken = qrToken;
     lastCheckOutPhotoUrl = checkOutPhotoUrl;
     lastClientCheckOutAt = clientCheckOutAt;
@@ -358,7 +363,11 @@ void main() {
     test('passes identity and coordinates to attendance service', () async {
       final attendanceService = FakeAttendanceService();
       final locationService = FakeLocationService(
-        coords: const LocationCoords(latitude: 11.5564, longitude: 104.9282),
+        coords: const LocationCoords(
+          latitude: 11.5564,
+          longitude: 104.9282,
+          accuracyMeters: 35,
+        ),
       );
       final viewModel = buildViewModel(
         attendanceService: attendanceService,
@@ -375,6 +384,8 @@ void main() {
       expect(attendanceService.lastEmployeeId, 'emp-1');
       expect(attendanceService.lastLatitude, 11.5564);
       expect(attendanceService.lastLongitude, 104.9282);
+      expect(attendanceService.lastAccuracyMeters, 35,
+          reason: 'the backend credits fix accuracy toward the geofence');
       expect(viewModel.isCheckedIn, isTrue);
       expect(viewModel.isActionLoading, isFalse);
 

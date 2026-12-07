@@ -17,6 +17,7 @@ class PendingAttendanceAction {
     this.attendanceId,
     this.latitude,
     this.longitude,
+    this.accuracyMeters,
     this.lateCheckInNote,
     this.earlyCheckOutNote,
     this.leaveNote,
@@ -43,6 +44,9 @@ class PendingAttendanceAction {
 
   final double? latitude;
   final double? longitude;
+
+  /// Reported accuracy of the location fix, in metres.
+  final double? accuracyMeters;
   final String? lateCheckInNote;
   final String? earlyCheckOutNote;
   final String? leaveNote;
@@ -75,6 +79,7 @@ class PendingAttendanceAction {
       attendanceId: attendanceId ?? this.attendanceId,
       latitude: latitude,
       longitude: longitude,
+      accuracyMeters: accuracyMeters,
       lateCheckInNote: lateCheckInNote,
       earlyCheckOutNote: earlyCheckOutNote,
       leaveNote: leaveNote,
@@ -95,6 +100,7 @@ class PendingAttendanceAction {
         if (attendanceId != null) 'attendanceId': attendanceId,
         if (latitude != null) 'latitude': latitude,
         if (longitude != null) 'longitude': longitude,
+        if (accuracyMeters != null) 'accuracyMeters': accuracyMeters,
         if (lateCheckInNote != null) 'lateCheckInNote': lateCheckInNote,
         if (earlyCheckOutNote != null) 'earlyCheckOutNote': earlyCheckOutNote,
         if (leaveNote != null) 'leaveNote': leaveNote,
@@ -118,6 +124,7 @@ class PendingAttendanceAction {
       attendanceId: json['attendanceId'] as String?,
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
+      accuracyMeters: (json['accuracyMeters'] as num?)?.toDouble(),
       lateCheckInNote: json['lateCheckInNote'] as String?,
       earlyCheckOutNote: json['earlyCheckOutNote'] as String?,
       leaveNote: json['leaveNote'] as String?,

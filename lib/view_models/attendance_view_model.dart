@@ -686,6 +686,7 @@ class AttendanceViewModel extends ChangeNotifier {
               employeeId: identity.employeeId,
               latitude: coords?.latitude,
               longitude: coords?.longitude,
+              accuracyMeters: coords?.accuracyMeters,
               lateCheckInNote: lateCheckInNote,
               earlyCheckOutNote: earlyCheckOutNote,
               leaveNote: leaveNote,
@@ -735,6 +736,7 @@ class AttendanceViewModel extends ChangeNotifier {
           clientEventAt: eventAt.millisecondsSinceEpoch,
           latitude: coords?.latitude,
           longitude: coords?.longitude,
+          accuracyMeters: coords?.accuracyMeters,
           lateCheckInNote: lateCheckInNote,
           earlyCheckOutNote: earlyCheckOutNote,
           leaveNote: leaveNote,
@@ -824,6 +826,7 @@ class AttendanceViewModel extends ChangeNotifier {
               employeeId: identity.employeeId,
               latitude: coords?.latitude,
               longitude: coords?.longitude,
+              accuracyMeters: coords?.accuracyMeters,
               lateCheckInNote: lateCheckInNote,
               earlyCheckOutNote: earlyCheckOutNote,
               leaveNote: leaveNote,
@@ -863,6 +866,7 @@ class AttendanceViewModel extends ChangeNotifier {
           attendanceId: attendanceId,
           latitude: coords?.latitude,
           longitude: coords?.longitude,
+          accuracyMeters: coords?.accuracyMeters,
           lateCheckInNote: lateCheckInNote,
           earlyCheckOutNote: earlyCheckOutNote,
           leaveNote: leaveNote,
@@ -878,7 +882,7 @@ class AttendanceViewModel extends ChangeNotifier {
     }
   }
 
-  Future<dynamic> _tryGetCoords(String context) async {
+  Future<LocationCoords?> _tryGetCoords(String context) async {
     try {
       return await _locationService.getCurrentCoords();
     } catch (e) {

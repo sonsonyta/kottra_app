@@ -173,6 +173,7 @@ class AttendanceService {
     required String employeeId,
     double? latitude,
     double? longitude,
+    double? accuracyMeters,
     String? lateCheckInNote,
     String? earlyCheckOutNote,
     String? leaveNote,
@@ -186,6 +187,9 @@ class AttendanceService {
       'employeeId': employeeId,
       'latitude': ?latitude,
       'longitude': ?longitude,
+      // Reported accuracy of the fix; the backend credits it (capped) toward
+      // the store's geofence. Older functions ignore it.
+      'accuracyMeters': ?accuracyMeters,
       // Epoch ms of the actual tap; sent so a queued offline check-in records
       // when it happened, not when the queue drained. The backend clamps it.
       'clientCheckInAt': ?clientCheckInAt,
@@ -217,6 +221,7 @@ class AttendanceService {
     required String employeeId,
     double? latitude,
     double? longitude,
+    double? accuracyMeters,
     String? lateCheckInNote,
     String? earlyCheckOutNote,
     String? leaveNote,
@@ -231,6 +236,9 @@ class AttendanceService {
       'employeeId': employeeId,
       'latitude': ?latitude,
       'longitude': ?longitude,
+      // Reported accuracy of the fix; the backend credits it (capped) toward
+      // the store's geofence. Older functions ignore it.
+      'accuracyMeters': ?accuracyMeters,
       // Epoch ms of the actual tap; sent so a queued offline check-out records
       // when it happened, not when the queue drained. The backend clamps it.
       'clientCheckOutAt': ?clientCheckOutAt,

@@ -35,6 +35,7 @@ class ScriptedAttendanceService implements AttendanceService {
     required String employeeId,
     double? latitude,
     double? longitude,
+    double? accuracyMeters,
     String? lateCheckInNote,
     String? earlyCheckOutNote,
     String? leaveNote,
