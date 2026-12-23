@@ -32,6 +32,7 @@ class ManagementRequestsTab extends StatelessWidget {
             unselectedLabelColor: Colors.white70,
             indicatorColor: Colors.white,
             dividerColor: Colors.transparent,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             tabs: [
               TabWithBadge(
                 label: l10n.leave,

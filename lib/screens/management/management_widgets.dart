@@ -368,15 +368,20 @@ class TabWithBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tab(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(label),
-          if (count > 0) ...[
-            const SizedBox(width: 6),
-            CountBadge(count: count, color: color),
+      // Shrinks rather than overflows: Khmer labels barely fit a quarter of
+      // a phone's width once the count is added.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label),
+            if (count > 0) ...[
+              const SizedBox(width: 6),
+              CountBadge(count: count, color: color),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
