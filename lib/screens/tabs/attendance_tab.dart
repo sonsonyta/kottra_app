@@ -112,7 +112,7 @@ class _AttendanceTabState extends State<AttendanceTab> {
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   child: Center(
                     child: Text(
-                      'No attendance records found for this day.',
+                      AppLocalizations.of(context)!.noAttendanceForDay,
                       style: TextStyle(
                         color: c.textSecondary,
                         fontSize: 14,
@@ -151,6 +151,8 @@ class _AttendanceTabState extends State<AttendanceTab> {
       ),
       padding: const EdgeInsets.all(12),
       child: TableCalendar<AttendanceRecord>(
+        // The default 16 cuts off the subscripts in Khmer weekday names.
+        daysOfWeekHeight: MediaQuery.textScalerOf(context).scale(28),
         locale: Localizations.localeOf(context).toString(),
         firstDay: DateTime.utc(2020, 1, 1),
         lastDay: DateTime.utc(2030, 12, 31),
