@@ -9,11 +9,15 @@ class StoreMembership {
     required this.storeId,
     required this.storeName,
     required this.userRole,
+    this.storeLogo,
   });
 
   final String storeId;
   final String? storeName;
   final StoreUserRole userRole;
+
+  /// Store logo as an http(s) or base64 `data:` URL. Null when none is set.
+  final String? storeLogo;
 }
 
 class StoreService {
@@ -54,6 +58,7 @@ class StoreService {
             storeId: doc.id,
             storeName: data['storeName'] as String?,
             userRole: userRole,
+            storeLogo: _logoFrom(data),
           ));
           break; // one active role per store is enough
         }
@@ -63,6 +68,15 @@ class StoreService {
     memberships.sort((a, b) =>
         (a.storeName ?? a.storeId).compareTo(b.storeName ?? b.storeId));
     return memberships;
+  }
+
+  /// Prefers the small thumbnail, falling back to the full-size logo.
+  static String? _logoFrom(Map<String, dynamic> data) {
+    for (final key in const ['storeLogoThumbnail', 'storeLogo']) {
+      final value = data[key];
+      if (value is String && value.trim().isNotEmpty) return value.trim();
+    }
+    return null;
   }
 
   /// Convenience: the user's first active store membership, or null when they

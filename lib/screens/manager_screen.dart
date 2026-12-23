@@ -6,6 +6,7 @@ import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/services/store_service.dart';
 import 'package:kottra_app/view_models/manager_view_model.dart';
 import 'package:kottra_app/widgets/brand_app_bar.dart';
+import 'package:kottra_app/widgets/store_logo.dart';
 
 /// Home for store users who sign in with email/password (Owner, Admin,
 /// Manager, …). The home is the selected store's management dashboard; the
@@ -201,15 +202,7 @@ class _StoreCard extends StatelessWidget {
           padding: const EdgeInsets.all(18),
           child: Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: color.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(Icons.store_rounded, color: color.primary),
-              ),
+              StoreLogo(logo: membership.storeLogo, color: color.primary),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
