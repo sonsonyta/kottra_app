@@ -1403,11 +1403,41 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retry;
 
-  /// No description provided for @noStoreRole.
+  /// No description provided for @noStoreAskOwner.
   ///
   /// In en, this message translates to:
-  /// **'No store role assigned'**
-  String get noStoreRole;
+  /// **'Your account is ready. Ask a store owner to add you to their store using this email:'**
+  String get noStoreAskOwner;
+
+  /// No description provided for @noStoreCopyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy email'**
+  String get noStoreCopyEmail;
+
+  /// No description provided for @noStoreEmailCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Email copied'**
+  String get noStoreEmailCopied;
+
+  /// No description provided for @noStoreCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get noStoreCheckAgain;
+
+  /// No description provided for @noStoreNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t been added to a store yet.'**
+  String get noStoreNotYet;
+
+  /// No description provided for @noStoreEmployeeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you an employee? Sign out and log in with your token.'**
+  String get noStoreEmployeeHint;
 
   /// No description provided for @noStoreRoleMessage.
   ///

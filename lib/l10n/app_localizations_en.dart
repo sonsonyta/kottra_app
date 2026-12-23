@@ -719,7 +719,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Retry';
 
   @override
-  String get noStoreRole => 'No store role assigned';
+  String get noStoreAskOwner =>
+      'Your account is ready. Ask a store owner to add you to their store using this email:';
+
+  @override
+  String get noStoreCopyEmail => 'Copy email';
+
+  @override
+  String get noStoreEmailCopied => 'Email copied';
+
+  @override
+  String get noStoreCheckAgain => 'Check again';
+
+  @override
+  String get noStoreNotYet => 'You haven\'t been added to a store yet.';
+
+  @override
+  String get noStoreEmployeeHint =>
+      'Are you an employee? Sign out and log in with your token.';
 
   @override
   String get noStoreRoleMessage =>

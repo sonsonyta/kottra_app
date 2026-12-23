@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kottra_app/l10n/app_localizations.dart';
 import 'package:kottra_app/screens/management/store_management_screen.dart';
+import 'package:kottra_app/screens/no_store_view.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/services/store_service.dart';
 import 'package:kottra_app/view_models/manager_view_model.dart';
@@ -39,6 +40,18 @@ class _ManagerScreenState extends State<ManagerScreen> {
     await _viewModel.logout();
     if (!mounted) return;
     context.go('/login');
+  }
+
+  /// Looks for a store again. Finding one opens it; otherwise say so, since the
+  /// screen would look unchanged.
+  Future<void> _checkAgain() async {
+    await _viewModel.refresh();
+    if (!mounted || !_viewModel.hasNoRole) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.noStoreNotYet)),
+      );
   }
 
   Future<bool> _confirmLogout() async {
@@ -108,13 +121,15 @@ class _ManagerScreenState extends State<ManagerScreen> {
       backgroundColor: c.background,
       appBar: brandAppBar(
         context,
-        l10n.selectStore,
+        _viewModel.hasNoRole ? 'Kottra' : l10n.selectStore,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.logout_rounded),
-            tooltip: l10n.logout,
-            onPressed: _handleLogout,
-          ),
+          // The no-store view has its own sign-out button.
+          if (!_viewModel.hasNoRole)
+            IconButton(
+              icon: const Icon(Icons.logout_rounded),
+              tooltip: l10n.logout,
+              onPressed: _handleLogout,
+            ),
         ],
       ),
       body: Builder(
@@ -132,11 +147,11 @@ class _ManagerScreenState extends State<ManagerScreen> {
             );
           }
           if (_viewModel.hasNoRole) {
-            return _CenteredMessage(
-              icon: Icons.no_accounts_rounded,
-              iconColor: c.textSecondary,
-              title: l10n.noStoreRole,
-              subtitle: l10n.noStoreRoleMessage,
+            return NoStoreView(
+              name: _viewModel.userName,
+              email: _viewModel.userEmail,
+              onCheckAgain: _checkAgain,
+              onLogout: _handleLogout,
             );
           }
           return _buildStoreList(c, l10n);
@@ -241,7 +256,6 @@ class _CenteredMessage extends StatelessWidget {
     required this.icon,
     required this.iconColor,
     required this.title,
-    this.subtitle,
     this.actionLabel,
     this.onAction,
   });
@@ -249,7 +263,6 @@ class _CenteredMessage extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
   final String title;
-  final String? subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -273,14 +286,6 @@ class _CenteredMessage extends StatelessWidget {
                 color: c.textPrimary,
               ),
             ),
-            if (subtitle != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                subtitle!,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: c.textSecondary),
-              ),
-            ],
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 16),
               FilledButton(onPressed: onAction, child: Text(actionLabel!)),

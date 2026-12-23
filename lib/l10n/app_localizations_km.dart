@@ -717,7 +717,25 @@ class AppLocalizationsKm extends AppLocalizations {
   String get retry => 'ព្យាយាមម្តងទៀត';
 
   @override
-  String get noStoreRole => 'មិនទាន់មានតួនាទីក្នុងហាង';
+  String get noStoreAskOwner =>
+      'គណនីរបស់អ្នករួចរាល់ហើយ។ សូមឱ្យម្ចាស់ហាងបន្ថែមអ្នកទៅក្នុងហាង ដោយប្រើអ៊ីមែលនេះ៖';
+
+  @override
+  String get noStoreCopyEmail => 'ចម្លងអ៊ីមែល';
+
+  @override
+  String get noStoreEmailCopied => 'បានចម្លងអ៊ីមែល';
+
+  @override
+  String get noStoreCheckAgain => 'ពិនិត្យម្តងទៀត';
+
+  @override
+  String get noStoreNotYet =>
+      'អ្នកមិនទាន់ត្រូវបានបន្ថែមទៅក្នុងហាងណាមួយនៅឡើយទេ។';
+
+  @override
+  String get noStoreEmployeeHint =>
+      'ជាបុគ្គលិកមែនទេ? សូមចាកចេញ រួចចូលប្រើដោយ Token។';
 
   @override
   String get noStoreRoleMessage =>

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:kottra_app/services/notification_service.dart';
+import 'package:kottra_app/services/user_service.dart';
 
 /// Notice left when a Resigned or Terminated employee is signed out. The login
 /// screen shows its own translated text for it.
@@ -46,13 +49,16 @@ class AuthService implements AuthServiceBase {
     FirebaseAuth? firebaseAuth,
     FirebaseFunctions? firebaseFunctions,
     GoogleSignIn? googleSignIn,
+    UserService? userService,
   }) : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance,
        _firebaseFunctions = firebaseFunctions ?? FirebaseFunctions.instance,
-       _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
+       _googleSignIn = googleSignIn ?? GoogleSignIn.instance,
+       _userService = userService ?? UserService();
 
   final FirebaseAuth _firebaseAuth;
   final FirebaseFunctions _firebaseFunctions;
   final GoogleSignIn _googleSignIn;
+  final UserService _userService;
 
   static Future<void>? _googleInitialization;
 
@@ -97,8 +103,30 @@ class AuthService implements AuthServiceBase {
       idToken: googleAuth.idToken,
     );
 
-    await _firebaseAuth.signInWithCredential(credential);
+    final UserCredential result = await _firebaseAuth.signInWithCredential(
+      credential,
+    );
+    final User? user = result.user;
+    if (user != null) {
+      // Not awaited: login must not wait for it, or fail with it.
+      unawaited(_ensureProfile(user));
+    }
     return true;
+  }
+
+  /// Store owners find people to add by their profile. Checked at every Google
+  /// login, so one that failed to save is created the next time.
+  Future<void> _ensureProfile(User user) async {
+    try {
+      await _userService.createProfileIfMissing(
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+        photoUrl: user.photoURL,
+      );
+    } catch (error) {
+      debugPrint('Could not create the user profile: $error');
+    }
   }
 
   @override

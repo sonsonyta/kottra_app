@@ -63,6 +63,9 @@ class ManagerViewModel extends ChangeNotifier {
     return email.isNotEmpty ? email.split('@').first : 'User';
   }
 
+  /// The signed-in account's email, or empty when it has none.
+  String get userEmail => _firebaseAuth.currentUser?.email ?? '';
+
   Future<void> selectStore(StoreMembership membership) async {
     _selectedStoreId = membership.storeId;
     notifyListeners();

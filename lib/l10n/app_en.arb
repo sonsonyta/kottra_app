@@ -347,7 +347,12 @@
   "employeeRequestsSubtitle": "Get notified when employees submit leave or late-excuse requests",
   "selectStore": "Select a store",
   "retry": "Retry",
-  "noStoreRole": "No store role assigned",
+  "noStoreAskOwner": "Your account is ready. Ask a store owner to add you to their store using this email:",
+  "noStoreCopyEmail": "Copy email",
+  "noStoreEmailCopied": "Email copied",
+  "noStoreCheckAgain": "Check again",
+  "noStoreNotYet": "You haven't been added to a store yet.",
+  "noStoreEmployeeHint": "Are you an employee? Sign out and log in with your token.",
   "noStoreRoleMessage": "This account isn't a member of any store. Ask a store owner to add you, then sign in again.",
   "welcomeUser": "Welcome, {name}",
   "@welcomeUser": {
