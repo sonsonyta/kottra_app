@@ -254,6 +254,20 @@
   "salaryAdvancesSubtitle": "Review advance requests",
   "attendanceSubtitle": "See who's in today",
   "noAttendanceForDay": "No attendance records for this day.",
+  "noAttendanceRecorded": "No attendance recorded",
+  "publicHoliday": "Public holiday",
+  "scheduledDayOff": "Scheduled day off",
+  "durationHoursMinutes": "{hours}h {minutes}m",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "lateExcused": "Late excused",
   "photoIn": "In",
   "photoOut": "Out",

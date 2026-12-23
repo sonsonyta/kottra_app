@@ -269,99 +269,108 @@ class CheckInCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: isBlocked
-                      ? c.warningLight
-                      : (isCheckedIn ? c.successLight : c.infoLight),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              // The badges wrap when they don't fit beside the running time.
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
                     Container(
-                      width: 8,
-                      height: 8,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
                         color: isBlocked
-                            ? c.warning
-                            : (isCheckedIn ? c.success : c.textSecondary),
+                            ? c.warningLight
+                            : (isCheckedIn ? c.successLight : c.infoLight),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isBlocked
+                                  ? c.warning
+                                  : (isCheckedIn ? c.success : c.textSecondary),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            isBlocked
+                                ? blockedLabel
+                                : (isCheckedIn
+                                    ? AppLocalizations.of(context)!.checkedIn
+                                    : (isCheckedOut
+                                        ? AppLocalizations.of(context)!.checkedOut
+                                        : AppLocalizations.of(context)!.notCheckedIn)),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: isBlocked
+                                  ? c.warning
+                                  : (isCheckedIn ? c.success : c.textSecondary),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    Text(
-                      isBlocked
-                          ? blockedLabel
-                          : (isCheckedIn
-                              ? AppLocalizations.of(context)!.checkedIn
-                              : (isCheckedOut
-                                  ? AppLocalizations.of(context)!.checkedOut
-                                  : AppLocalizations.of(context)!.notCheckedIn)),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: isBlocked
-                            ? c.warning
-                            : (isCheckedIn ? c.success : c.textSecondary),
+                    if (attendanceViewModel.hasPendingSync) ...[
+                      // Tap to force a sync attempt now, in case the automatic retry
+                      // hasn't fired yet.
+                      InkWell(
+                        onTap: attendanceViewModel.isSyncing
+                            ? null
+                            : () => attendanceViewModel.retrySync(),
+                        borderRadius: BorderRadius.circular(999),
+                        child: Container(
+                          padding:
+                              const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: c.warningLight,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: 10,
+                                height: 10,
+                                child: attendanceViewModel.isSyncing
+                                    ? CircularProgressIndicator(
+                                        strokeWidth: 2, color: c.warning)
+                                    : Icon(Icons.cloud_upload_outlined,
+                                        size: 10, color: c.warning),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                localizations.pendingSync,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: c.warning,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
-              if (attendanceViewModel.hasPendingSync) ...[
+              if (elapsed != null) ...[
                 const SizedBox(width: 8),
-                // Tap to force a sync attempt now, in case the automatic retry
-                // hasn't fired yet.
-                InkWell(
-                  onTap: attendanceViewModel.isSyncing
-                      ? null
-                      : () => attendanceViewModel.retrySync(),
-                  borderRadius: BorderRadius.circular(999),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: c.warningLight,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          width: 10,
-                          height: 10,
-                          child: attendanceViewModel.isSyncing
-                              ? CircularProgressIndicator(
-                                  strokeWidth: 2, color: c.warning)
-                              : Icon(Icons.cloud_upload_outlined,
-                                  size: 10, color: c.warning),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          localizations.pendingSync,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: c.warning,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-              const Spacer(),
-              if (elapsed != null)
                 Text(
-                  fmtDuration(elapsed),
+                  fmtDuration(elapsed, localizations),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: c.textPrimary,
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 20),
@@ -479,7 +488,7 @@ class CheckInCard extends StatelessWidget {
                     shadowColor: Colors.transparent,
                     minimumSize: const Size.fromHeight(52),
                     shape: const StadiumBorder(),
-                    textStyle: const TextStyle(
+                    textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),

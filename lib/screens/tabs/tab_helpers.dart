@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
+import 'package:kottra_app/l10n/app_localizations.dart';
 import 'package:kottra_app/theme/locale_controller.dart';
 
 String fmtTime(DateTime? t) {
@@ -9,10 +10,10 @@ String fmtTime(DateTime? t) {
   return '$h:$m';
 }
 
-String fmtDuration(Duration d) {
+String fmtDuration(Duration d, AppLocalizations l10n) {
   final h = d.inHours;
   final m = d.inMinutes.remainder(60);
-  return '${h}h ${m.toString().padLeft(2, '0')}m';
+  return l10n.durationHoursMinutes('$h', m.toString().padLeft(2, '0'));
 }
 
 String fmtDateShort(DateTime d) =>

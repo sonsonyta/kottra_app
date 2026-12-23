@@ -3,6 +3,15 @@ import 'package:kottra_app/screens/tabs/tab_colors.dart';
 
 const BorderRadius _inputBorderRadius = BorderRadius.all(Radius.circular(18));
 
+/// Draws Khmer in Kantumruy Pro while Latin text keeps the system font.
+///
+/// The system font comes first because Flutter's default iOS family may not
+/// resolve, and Kantumruy would then draw Latin text too. Android skips it.
+///
+/// A style that replaces the theme's instead of merging with it, such as a
+/// button's `textStyle`, must be copied from the text theme to keep this.
+const List<String> kKhmerFontFallback = ['.AppleSystemUIFont', 'KantumruyPro'];
+
 ThemeData buildLightTheme() => _buildTheme(Brightness.light, AppColors.light);
 ThemeData buildDarkTheme() => _buildTheme(Brightness.dark, AppColors.dark);
 
@@ -19,6 +28,7 @@ ThemeData _buildTheme(Brightness brightness, AppColors c) {
     useMaterial3: true,
     brightness: brightness,
     colorScheme: colorScheme,
+    fontFamilyFallback: kKhmerFontFallback,
     scaffoldBackgroundColor: c.background,
     extensions: [c],
     inputDecorationTheme: InputDecorationTheme(

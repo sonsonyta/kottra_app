@@ -581,6 +581,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAttendanceForDay => 'No attendance records for this day.';
 
   @override
+  String get noAttendanceRecorded => 'No attendance recorded';
+
+  @override
+  String get publicHoliday => 'Public holiday';
+
+  @override
+  String get scheduledDayOff => 'Scheduled day off';
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
   String get lateExcused => 'Late excused';
 
   @override

@@ -97,7 +97,7 @@ class AppLocalizationsKm extends AppLocalizations {
   String get quickActions => 'សកម្មភាពរហ័ស';
 
   @override
-  String get requestLeave => 'ស្នើសុំឈប់សម្រាក';
+  String get requestLeave => 'ស្នើសុំ​ឈប់សម្រាក';
 
   @override
   String get myPayslips => 'របាយការណ៍ប្រាក់ខែ';
@@ -284,7 +284,7 @@ class AppLocalizationsKm extends AppLocalizations {
   String get myAdvances => 'បុរេប្រទានរបស់ខ្ញុំ';
 
   @override
-  String get requestAdvance => 'ស្នើសុំបុរេប្រទាន';
+  String get requestAdvance => 'ស្នើសុំ​បុរេ⁠ប្រទាន';
 
   @override
   String get noAdvancesRequestedYet => 'មិនទាន់មានការស្នើសុំបុរេប្រទានទេ។';
@@ -579,6 +579,20 @@ class AppLocalizationsKm extends AppLocalizations {
   String get noAttendanceForDay => 'មិនមានកំណត់ត្រាវត្តមានសម្រាប់ថ្ងៃនេះទេ។';
 
   @override
+  String get noAttendanceRecorded => 'មិនមានកំណត់ត្រាវត្តមាន';
+
+  @override
+  String get publicHoliday => 'ថ្ងៃឈប់សម្រាកសាធារណៈ';
+
+  @override
+  String get scheduledDayOff => 'ថ្ងៃឈប់តាមកាលវិភាគ';
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '$hours ម៉ោង $minutes នាទី';
+  }
+
+  @override
   String get lateExcused => 'បានលើកលែងការមកយឺត';
 
   @override
@@ -746,7 +760,7 @@ class AppLocalizationsKm extends AppLocalizations {
   }
 
   @override
-  String get earlyLeaveTitle => 'សុំចេញមុនម៉ោង';
+  String get earlyLeaveTitle => 'សុំចេញ​មុន⁠ម៉ោង';
 
   @override
   String get earlyLeaveSubtitle => 'ពិនិត្យសំណើសុំចេញមុនម៉ោង';

@@ -1157,6 +1157,30 @@ abstract class AppLocalizations {
   /// **'No attendance records for this day.'**
   String get noAttendanceForDay;
 
+  /// No description provided for @noAttendanceRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No attendance recorded'**
+  String get noAttendanceRecorded;
+
+  /// No description provided for @publicHoliday.
+  ///
+  /// In en, this message translates to:
+  /// **'Public holiday'**
+  String get publicHoliday;
+
+  /// No description provided for @scheduledDayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled day off'**
+  String get scheduledDayOff;
+
+  /// No description provided for @durationHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String durationHoursMinutes(String hours, String minutes);
+
   /// No description provided for @lateExcused.
   ///
   /// In en, this message translates to:

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:kottra_app/l10n/app_localizations.dart';
 import 'package:kottra_app/models/attendance_record.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/screens/tabs/tab_helpers.dart';
@@ -121,7 +122,8 @@ class AttendanceListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = appColors(context);
-    final cfg = _statusConfig(record.status, c);
+    final l10n = AppLocalizations.of(context)!;
+    final cfg = _statusConfig(record.status, c, l10n);
     final displayDate = record.checkIn ?? record.checkOut ?? record.date.toDate();
 
     return Container(
@@ -163,7 +165,7 @@ class AttendanceListItem extends StatelessWidget {
               children: [
                 if (record.checkIn != null)
                   Text(
-                    'In: ${fmtDateShort(record.checkIn!)} ${fmtTime(record.checkIn)}',
+                    '${l10n.photoIn}: ${fmtDateShort(record.checkIn!)} ${fmtTime(record.checkIn)}',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
@@ -173,7 +175,7 @@ class AttendanceListItem extends StatelessWidget {
                 if (record.checkOut != null) ...[
                   if (record.checkIn != null) const SizedBox(height: 4),
                   Text(
-                    'Out: ${fmtDateShort(record.checkOut!)} ${fmtTime(record.checkOut)}',
+                    '${l10n.photoOut}: ${fmtDateShort(record.checkOut!)} ${fmtTime(record.checkOut)}',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
@@ -193,13 +195,13 @@ class AttendanceListItem extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     record.status == AttendanceStatus.absent
-                        ? 'No attendance recorded'
+                        ? l10n.noAttendanceRecorded
                         : record.status == AttendanceStatus.leave
-                            ? record.leaveNote ?? 'On leave'
+                            ? record.leaveNote ?? l10n.onLeave
                             : record.status == AttendanceStatus.holiday
-                                ? 'Public holiday'
+                                ? l10n.publicHoliday
                                 : record.status == AttendanceStatus.dayOff
-                                    ? 'Scheduled day off'
+                                    ? l10n.scheduledDayOff
                                     : '--:--',
                     style: TextStyle(
                       fontSize: 12,
@@ -216,7 +218,7 @@ class AttendanceListItem extends StatelessWidget {
                       if (record.checkInPhotoUrl != null)
                         AttendancePhotoThumb(
                           url: record.checkInPhotoUrl!,
-                          label: 'In',
+                          label: l10n.photoIn,
                         ),
                       if (record.checkInPhotoUrl != null &&
                           record.checkOutPhotoUrl != null)
@@ -224,7 +226,7 @@ class AttendanceListItem extends StatelessWidget {
                       if (record.checkOutPhotoUrl != null)
                         AttendancePhotoThumb(
                           url: record.checkOutPhotoUrl!,
-                          label: 'Out',
+                          label: l10n.photoOut,
                         ),
                     ],
                   ),
@@ -253,7 +255,7 @@ class AttendanceListItem extends StatelessWidget {
               if (record.duration != null) ...[
                 const SizedBox(height: 4),
                 Text(
-                  fmtDuration(record.duration!),
+                  fmtDuration(record.duration!, l10n),
                   style: TextStyle(
                     fontSize: 11,
                     color: c.textSecondary,
@@ -268,35 +270,39 @@ class AttendanceListItem extends StatelessWidget {
     );
   }
 
-  StatusConfig _statusConfig(AttendanceStatus status, AppColors c) {
+  StatusConfig _statusConfig(
+    AttendanceStatus status,
+    AppColors c,
+    AppLocalizations l10n,
+  ) {
     return switch (status) {
       AttendanceStatus.present => StatusConfig(
-          label: 'Present',
+          label: l10n.present,
           color: c.success,
           background: c.successLight,
         ),
       AttendanceStatus.late => StatusConfig(
-          label: 'Late',
+          label: l10n.late,
           color: c.warning,
           background: c.warningLight,
         ),
       AttendanceStatus.absent => StatusConfig(
-          label: 'Absent',
+          label: l10n.absent,
           color: c.error,
           background: c.errorLight,
         ),
       AttendanceStatus.leave => StatusConfig(
-          label: 'Leave',
+          label: l10n.leave,
           color: c.primary,
           background: c.infoLight,
         ),
       AttendanceStatus.holiday => StatusConfig(
-          label: 'Holiday',
+          label: l10n.holiday,
           color: c.holiday,
           background: c.holidayLight,
         ),
       AttendanceStatus.dayOff => StatusConfig(
-          label: 'Day Off',
+          label: l10n.dayOff,
           color: c.primary,
           background: c.infoLight,
         ),

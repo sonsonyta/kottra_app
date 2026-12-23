@@ -443,7 +443,7 @@ class _LogoutButton extends StatelessWidget {
           side: BorderSide(color: c.error),
           minimumSize: const Size.fromHeight(52),
           shape: const StadiumBorder(),
-          textStyle: const TextStyle(
+          textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
