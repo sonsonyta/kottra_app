@@ -38,7 +38,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Kottra requires camera access so you can take a profile picture or scan the store QR code to check in and out.</string>
+	<string>Kottra requires camera access so you can take a profile picture or scan QR codes to log in and to check in and out.</string>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
 	<dict>
 		<key>AttendanceCheckIn</key>

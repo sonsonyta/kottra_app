@@ -1685,6 +1685,36 @@ abstract class AppLocalizations {
   /// **'Paste'**
   String get loginPaste;
 
+  /// No description provided for @loginScanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get loginScanQr;
+
+  /// No description provided for @scanUploadQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload QR image'**
+  String get scanUploadQr;
+
+  /// No description provided for @scanUploadInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'No login QR code found in that image. Choose another one, or ask your manager.'**
+  String get scanUploadInvalid;
+
+  /// No description provided for @loginScanInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Point your camera at the login QR code from your manager.'**
+  String get loginScanInstruction;
+
+  /// No description provided for @loginScanInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s not a login QR code. Ask your manager for one.'**
+  String get loginScanInvalid;
+
   /// No description provided for @loginButton.
   ///
   /// In en, this message translates to:

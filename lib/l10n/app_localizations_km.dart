@@ -880,6 +880,24 @@ class AppLocalizationsKm extends AppLocalizations {
   String get loginPaste => 'បិទភ្ជាប់';
 
   @override
+  String get loginScanQr => 'ស្កេនកូដ QR';
+
+  @override
+  String get scanUploadQr => 'បង្ហោះរូបភាព QR';
+
+  @override
+  String get scanUploadInvalid =>
+      'រកមិនឃើញកូដ QR ចូលប្រើក្នុងរូបភាពនេះទេ។ សូមជ្រើសរើសរូបភាពផ្សេង ឬសុំពីអ្នកគ្រប់គ្រងរបស់អ្នក។';
+
+  @override
+  String get loginScanInstruction =>
+      'តម្រង់កាមេរ៉ារបស់អ្នកទៅកាន់កូដ QR ចូលប្រើ ពីអ្នកគ្រប់គ្រងរបស់អ្នក។';
+
+  @override
+  String get loginScanInvalid =>
+      'នេះមិនមែនជាកូដ QR សម្រាប់ចូលប្រើទេ។ សូមសុំពីអ្នកគ្រប់គ្រងរបស់អ្នក។';
+
+  @override
   String get loginButton => 'ចូលប្រើ';
 
   @override

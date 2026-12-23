@@ -54,11 +54,7 @@ class LoginViewModel extends ChangeNotifier {
   /// inside a message ("Employee: … Token: … Expires: …"); only the token is
   /// kept.
   void pasteToken(String text) {
-    final Match? labelled = RegExp(
-      r'^\s*Token:\s*(\S+)',
-      multiLine: true,
-    ).firstMatch(text);
-    final String token = labelled?.group(1) ?? text.trim();
+    final String token = _extractToken(text);
     if (token.isEmpty) {
       return;
     }
@@ -67,6 +63,26 @@ class LoginViewModel extends ChangeNotifier {
       selection: TextSelection.collapsed(offset: token.length),
     );
     clearMessage();
+  }
+
+  /// Whether a scanned QR code can hold a login token, so that others (store
+  /// attendance, staff ID card, links) are refused before asking the server.
+  static bool isTokenQr(String text) =>
+      RegExp(r'^[A-Za-z0-9_-]{32,}$').hasMatch(_extractToken(text));
+
+  static String _extractToken(String text) {
+    final Match? labelled = RegExp(
+      r'^\s*Token:\s*(\S+)',
+      multiLine: true,
+    ).firstMatch(text);
+    return labelled?.group(1) ?? text.trim();
+  }
+
+  /// Logs in with the token in a scanned QR code, which holds the same text
+  /// that [pasteToken] accepts.
+  Future<bool> loginWithScannedToken(String text) {
+    pasteToken(text);
+    return loginWithToken();
   }
 
   Future<bool> loginWithEmailPassword() async {

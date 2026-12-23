@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kottra_app/l10n/app_localizations.dart';
+import 'package:kottra_app/screens/scan/scan_screen.dart';
 import 'package:kottra_app/screens/tabs/settings_sections.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
+import 'package:kottra_app/services/qr_image_service.dart';
 import 'package:kottra_app/theme/locale_controller.dart';
 import 'package:kottra_app/view_models/login_view_model.dart';
 import 'package:kottra_app/widgets/google_logo.dart';
@@ -19,9 +21,10 @@ const double _cardOverlap = 28;
 const double _compactHeight = 600;
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.viewModel});
+  const LoginScreen({super.key, this.viewModel, this.qrImageService});
 
   final LoginViewModel? viewModel;
+  final QrImageServiceBase? qrImageService;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -90,6 +93,26 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
     _viewModel.pasteToken(data?.text ?? '');
+  }
+
+  Future<void> _scanToken() async {
+    final l10n = AppLocalizations.of(context)!;
+    FocusScope.of(context).unfocus();
+    final String? scanned = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => ScanScreen(
+          title: l10n.loginScanQr,
+          instruction: l10n.loginScanInstruction,
+          validate: (raw) =>
+              LoginViewModel.isTokenQr(raw) ? null : l10n.loginScanInvalid,
+          imageService: widget.qrImageService ?? QrImageService(),
+        ),
+      ),
+    );
+    if (!mounted || scanned == null) {
+      return;
+    }
+    await _logIn(() => _viewModel.loginWithScannedToken(scanned));
   }
 
   @override
@@ -195,13 +218,24 @@ class _LoginScreenState extends State<LoginScreen> {
           ],
           const SizedBox(height: 16),
           _buildSubmitButton(l10n, c),
+          const SizedBox(height: 12),
+          _buildOrDivider(l10n, c),
+          const SizedBox(height: 12),
           // Employees log in with a token; Google is for store users.
-          if (!_showTokenLogin) ...[
-            const SizedBox(height: 12),
-            _buildOrDivider(l10n, c),
-            const SizedBox(height: 12),
-            _buildGoogleButton(l10n, c),
-          ],
+          if (_showTokenLogin)
+            _buildAlternativeButton(
+              c: c,
+              icon: Icon(Icons.qr_code_scanner, color: c.primary, size: 20),
+              label: l10n.loginScanQr,
+              onPressed: _scanToken,
+            )
+          else
+            _buildAlternativeButton(
+              c: c,
+              icon: const GoogleLogo(),
+              label: l10n.loginGoogle,
+              onPressed: () => _logIn(_viewModel.loginWithGoogle),
+            ),
         ],
       ),
     );
@@ -439,11 +473,14 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildGoogleButton(AppLocalizations l10n, AppColors c) {
+  Widget _buildAlternativeButton({
+    required AppColors c,
+    required Widget icon,
+    required String label,
+    required VoidCallback onPressed,
+  }) {
     return OutlinedButton.icon(
-      onPressed: _viewModel.isLoading
-          ? null
-          : () => _logIn(_viewModel.loginWithGoogle),
+      onPressed: _viewModel.isLoading ? null : onPressed,
       style: OutlinedButton.styleFrom(
         foregroundColor: c.textPrimary,
         minimumSize: const Size.fromHeight(52),
@@ -453,8 +490,8 @@ class _LoginScreenState extends State<LoginScreen> {
           context,
         ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
       ),
-      icon: const GoogleLogo(),
-      label: Text(l10n.loginGoogle),
+      icon: icon,
+      label: Text(label),
     );
   }
 

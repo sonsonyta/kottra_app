@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/hr_employee.dart';
 import '../../../view_models/attendance_view_model.dart';
+import '../../scan/attendance_qr.dart';
 import '../../scan/scan_screen.dart';
 import '../tab_colors.dart';
 import '../tab_helpers.dart';
@@ -125,9 +126,18 @@ class CheckInCard extends StatelessWidget {
     if (!attendanceViewModel.usesQrAttendance) return '';
     final storeId = attendanceViewModel.storeId;
     if (storeId == null) return null;
+    final l = AppLocalizations.of(context)!;
     return Navigator.of(context).push<String>(
       MaterialPageRoute(
-        builder: (_) => ScanScreen(expectedStoreId: storeId, title: title),
+        builder: (_) => ScanScreen(
+          title: title,
+          instruction: l.scanQrInstruction,
+          validate: (raw) => switch (validateAttendanceQr(raw, storeId)) {
+            AttendanceQrResult.valid => null,
+            AttendanceQrResult.wrongStore => l.qrWrongStore,
+            AttendanceQrResult.invalid => l.qrInvalidCode,
+          },
+        ),
       ),
     );
   }

@@ -5,9 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kottra_app/l10n/app_localizations.dart';
 import 'package:kottra_app/screens/login_screen.dart';
+import 'package:kottra_app/screens/scan/scan_screen.dart';
 import 'package:kottra_app/services/auth_service.dart';
+import 'package:kottra_app/services/qr_image_service.dart';
 import 'package:kottra_app/theme/locale_controller.dart';
 import 'package:kottra_app/view_models/login_view_model.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FakeAuthService implements AuthServiceBase {
@@ -47,14 +50,46 @@ class FakeAuthService implements AuthServiceBase {
   Future<void> signOut() async {}
 }
 
-GoRouter _createRouter({required LoginViewModel viewModel}) {
+class FakeQrImageService implements QrImageServiceBase {
+  FakeQrImageService(this.read);
+
+  final Future<List<String>?> Function() read;
+
+  @override
+  Future<List<String>?> pickAndRead() => read();
+}
+
+/// No camera in tests: permission is denied, and codes are fed in instead.
+void _denyCamera(WidgetTester tester) {
+  const MethodChannel camera = MethodChannel(
+    'dev.steenbakker.mobile_scanner/scanner/method',
+  );
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(
+    camera,
+    (MethodCall call) async => switch (call.method) {
+      'state' => 2,
+      'request' => false,
+      _ => null,
+    },
+  );
+  addTearDown(() => messenger.setMockMethodCallHandler(camera, null));
+}
+
+GoRouter _createRouter({
+  required LoginViewModel viewModel,
+  QrImageServiceBase? qrImageService,
+}) {
   return GoRouter(
     initialLocation: '/login',
     routes: <RouteBase>[
       GoRoute(
         path: '/login',
         builder: (BuildContext context, GoRouterState state) {
-          return LoginScreen(viewModel: viewModel);
+          return LoginScreen(
+            viewModel: viewModel,
+            qrImageService: qrImageService,
+          );
         },
       ),
       GoRoute(
@@ -67,12 +102,19 @@ GoRouter _createRouter({required LoginViewModel viewModel}) {
   );
 }
 
-Widget _app(LoginViewModel viewModel, {String language = 'en'}) {
+Widget _app(
+  LoginViewModel viewModel, {
+  String language = 'en',
+  QrImageServiceBase? qrImageService,
+}) {
   return MaterialApp.router(
     locale: Locale(language),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    routerConfig: _createRouter(viewModel: viewModel),
+    routerConfig: _createRouter(
+      viewModel: viewModel,
+      qrImageService: qrImageService,
+    ),
   );
 }
 
@@ -178,6 +220,116 @@ void main() {
     expect(usedToken, 'aB3_-x');
 
     viewModel.dispose();
+  });
+
+  testWidgets('scans a QR code and logs in with its token', (
+    WidgetTester tester,
+  ) async {
+    const String token = 'aB3_-xaB3_-xaB3_-xaB3_-xaB3_-x12';
+    final List<String> usedTokens = <String>[];
+    final LoginViewModel viewModel = LoginViewModel(
+      authService: FakeAuthService(
+        onTokenSignIn: (String token) async => usedTokens.add(token),
+      ),
+    );
+    _denyCamera(tester);
+    void scan(String text) => tester
+        .widget<MobileScanner>(find.byType(MobileScanner))
+        .onDetect!(BarcodeCapture(barcodes: <Barcode>[Barcode(rawValue: text)]));
+
+    await tester.pumpWidget(_app(viewModel));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Token'));
+    await tester.pumpAndSettle();
+    final Finder button = find.text('Scan QR code');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    scan('kottra-attendance:store-1');
+    await tester.pump();
+    expect(find.textContaining("That's not a login QR code"), findsOneWidget);
+    expect(usedTokens, isEmpty);
+
+    scan(token);
+    await tester.pumpAndSettle();
+    expect(usedTokens, <String>[token]);
+    expect(find.text('Home Page'), findsOneWidget);
+
+    viewModel.dispose();
+  });
+
+  testWidgets('uploads a QR image from the scan screen', (
+    WidgetTester tester,
+  ) async {
+    const String token = 'aB3_-xaB3_-xaB3_-xaB3_-xaB3_-x12';
+    final List<String> usedTokens = <String>[];
+    Future<List<String>?> Function() read = () async => null;
+    final LoginViewModel viewModel = LoginViewModel(
+      authService: FakeAuthService(
+        onTokenSignIn: (String token) async => usedTokens.add(token),
+      ),
+    );
+    _denyCamera(tester);
+    await tester.pumpWidget(
+      _app(viewModel, qrImageService: FakeQrImageService(() => read())),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Token'));
+    await tester.pumpAndSettle();
+    final Finder button = find.text('Upload QR image');
+    expect(button, findsNothing);
+    await tester.ensureVisible(find.text('Scan QR code'));
+    await tester.tap(find.text('Scan QR code'));
+    await tester.pumpAndSettle();
+
+    // Choosing nothing is not an error.
+    final Finder error = find.textContaining('No login QR code found');
+    await tester.tap(button);
+    await tester.pump();
+    expect(error, findsNothing);
+
+    // Neither another code nor an unreadable image logs in.
+    for (final Future<List<String>?> Function() bad in [
+      () async => <String>['kottra-attendance:store-1'],
+      () async => throw UnsupportedError('simulator'),
+    ]) {
+      read = bad;
+      await tester.tap(button);
+      await tester.pump();
+      expect(error, findsOneWidget);
+      await tester.pump(const Duration(seconds: 6));
+      expect(error, findsNothing);
+    }
+    expect(usedTokens, isEmpty);
+
+    read = () async => <String>['EMP-001', token];
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(usedTokens, <String>[token]);
+    expect(find.text('Home Page'), findsOneWidget);
+
+    viewModel.dispose();
+  });
+
+  testWidgets('check-in scanning does not accept uploaded photos', (
+    WidgetTester tester,
+  ) async {
+    _denyCamera(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ScanScreen(
+          title: 'Check in',
+          instruction: 'Scan',
+          validate: (_) => null,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Scan'), findsOneWidget);
+    expect(find.byIcon(Icons.image_outlined), findsNothing);
   });
 
   testWidgets('Google login: closing it stays here, finishing it goes home', (

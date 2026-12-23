@@ -888,6 +888,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginPaste => 'Paste';
 
   @override
+  String get loginScanQr => 'Scan QR code';
+
+  @override
+  String get scanUploadQr => 'Upload QR image';
+
+  @override
+  String get scanUploadInvalid =>
+      'No login QR code found in that image. Choose another one, or ask your manager.';
+
+  @override
+  String get loginScanInstruction =>
+      'Point your camera at the login QR code from your manager.';
+
+  @override
+  String get loginScanInvalid =>
+      'That\'s not a login QR code. Ask your manager for one.';
+
+  @override
   String get loginButton => 'Log in';
 
   @override

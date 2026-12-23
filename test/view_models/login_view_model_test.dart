@@ -304,6 +304,33 @@ void main() {
     });
   });
 
+  group('LoginViewModel scanned token', () {
+    const token = 'aB3_-xaB3_-xaB3_-xaB3_-xaB3_-x12';
+
+    test('accepts only codes that can hold a token', () {
+      expect(LoginViewModel.isTokenQr(token), isTrue);
+      expect(LoginViewModel.isTokenQr('Employee: A\nToken: $token'), isTrue);
+      expect(LoginViewModel.isTokenQr(''), isFalse);
+      expect(LoginViewModel.isTokenQr('EMP-001'), isFalse);
+      expect(
+        LoginViewModel.isTokenQr('kottra-attendance:abcdefghijklmnopqrstuvwxyz'),
+        isFalse,
+      );
+      expect(
+        LoginViewModel.isTokenQr('https://example.com/aB3aB3aB3aB3aB3aB3'),
+        isFalse,
+      );
+    });
+
+    test('logs in with the scanned token', () async {
+      final authService = FakeAuthService();
+      final viewModel = LoginViewModel(authService: authService);
+      expect(await viewModel.loginWithScannedToken(' $token '), isTrue);
+      expect(authService.lastToken, token);
+      viewModel.dispose();
+    });
+  });
+
   group('LoginViewModel deactivated account', () {
     test('shows the pending sign-out notice once', () {
       SignOutNotice.set(deactivatedAccountMessage);
