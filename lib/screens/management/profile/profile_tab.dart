@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:kottra_app/l10n/app_localizations.dart';
+import 'package:kottra_app/screens/delete_account_screen.dart';
 import 'package:kottra_app/screens/management/management_widgets.dart';
 import 'package:kottra_app/screens/tabs/settings_sections.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
@@ -217,6 +218,14 @@ class ManagementProfileTab extends StatelessWidget {
               color: c,
               destructive: true,
               onTap: onLogout!,
+            ),
+            const SizedBox(height: 12),
+            _ProfileTile(
+              icon: Icons.delete_outline_rounded,
+              label: l10n.deleteAccount,
+              color: c,
+              destructive: true,
+              onTap: () => DeleteAccountScreen.open(context),
             ),
           ],
         ],

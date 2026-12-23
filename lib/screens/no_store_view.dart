@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kottra_app/l10n/app_localizations.dart';
+import 'package:kottra_app/screens/delete_account_screen.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
 
 /// Shown to someone who is signed in but not in any store yet, usually after a
@@ -118,6 +119,13 @@ class NoStoreView extends StatelessWidget {
                   style: TextButton.styleFrom(foregroundColor: c.error),
                   icon: const Icon(Icons.logout_rounded, size: 18),
                   label: Text(l10n.logout),
+                ),
+              ),
+              Center(
+                child: TextButton(
+                  onPressed: () => DeleteAccountScreen.open(context),
+                  style: TextButton.styleFrom(foregroundColor: c.textSecondary),
+                  child: Text(l10n.deleteAccount),
                 ),
               ),
             ],

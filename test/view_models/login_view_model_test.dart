@@ -8,12 +8,14 @@ class FakeAuthService implements AuthServiceBase {
   FakeAuthService({
     this.onEmailPasswordSignIn,
     this.onGoogleSignIn,
+    this.onAppleSignIn,
     this.onTokenSignIn,
     this.onPasswordReset,
   });
 
   Future<void> Function(String email, String password)? onEmailPasswordSignIn;
   Future<bool> Function()? onGoogleSignIn;
+  Future<bool> Function()? onAppleSignIn;
   Future<void> Function(String token)? onTokenSignIn;
   Future<void> Function(String email)? onPasswordReset;
 
@@ -40,6 +42,10 @@ class FakeAuthService implements AuthServiceBase {
     googleLoginCalls++;
     return await onGoogleSignIn?.call() ?? true;
   }
+
+  @override
+  Future<bool> signInWithApple() async =>
+      await onAppleSignIn?.call() ?? true;
 
   @override
   Future<void> signInWithEmployeeToken(String loginToken) async {
@@ -133,6 +139,19 @@ void main() {
       expect(viewModel.error, isNull);
       expect(viewModel.isLoading, isFalse);
 
+      viewModel.dispose();
+    });
+
+    test('closing the Apple window is not an error, finishing logs in', () async {
+      bool finishes = false;
+      final LoginViewModel viewModel = LoginViewModel(
+        authService: FakeAuthService(onAppleSignIn: () async => finishes),
+      );
+      expect(await viewModel.loginWithApple(), isFalse);
+      expect(viewModel.error, isNull);
+
+      finishes = true;
+      expect(await viewModel.loginWithApple(), isTrue);
       viewModel.dispose();
     });
 

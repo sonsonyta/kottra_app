@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kottra_app/config/feature_flags.dart';
+import 'package:kottra_app/screens/delete_account_screen.dart';
 import 'package:kottra_app/screens/tabs/settings_sections.dart';
 import 'package:kottra_app/screens/tabs/shared_widgets.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
@@ -87,6 +88,14 @@ class ProfileTab extends StatelessWidget {
               const LanguageSettingSection(),
               const SizedBox(height: 24),
               _LogoutButton(onLogout: onLogout),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => DeleteAccountScreen.open(context),
+                style: TextButton.styleFrom(
+                  foregroundColor: appColors(context).textSecondary,
+                ),
+                child: Text(AppLocalizations.of(context)!.deleteAccount),
+              ),
             ]),
           ),
         ),

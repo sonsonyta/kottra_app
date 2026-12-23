@@ -56,6 +56,9 @@ class FakeAuthService implements AuthServiceBase {
   Future<bool> signInWithGoogle() async => true;
 
   @override
+  Future<bool> signInWithApple() async => true;
+
+  @override
   Future<void> signInWithEmployeeToken(String loginToken) async {}
 
   int signOutCalls = 0;

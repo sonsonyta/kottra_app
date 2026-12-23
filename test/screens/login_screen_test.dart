@@ -17,11 +17,13 @@ class FakeAuthService implements AuthServiceBase {
   FakeAuthService({
     this.onEmailPasswordSignIn,
     this.onGoogleSignIn,
+    this.onAppleSignIn,
     this.onTokenSignIn,
   });
 
   Future<void> Function(String email, String password)? onEmailPasswordSignIn;
   Future<bool> Function()? onGoogleSignIn;
+  Future<bool> Function()? onAppleSignIn;
   Future<void> Function(String token)? onTokenSignIn;
 
   int emailPasswordLoginCalls = 0;
@@ -38,6 +40,10 @@ class FakeAuthService implements AuthServiceBase {
   @override
   Future<bool> signInWithGoogle() async =>
       await onGoogleSignIn?.call() ?? true;
+
+  @override
+  Future<bool> signInWithApple() async =>
+      await onAppleSignIn?.call() ?? true;
 
   @override
   Future<void> signInWithEmployeeToken(String loginToken) async =>
@@ -356,6 +362,43 @@ void main() {
 
     viewModel.dispose();
   });
+
+  testWidgets('Apple login is offered on iOS, for store users only', (
+    WidgetTester tester,
+  ) async {
+    final LoginViewModel viewModel = LoginViewModel(
+      authService: FakeAuthService(),
+    );
+    await tester.pumpWidget(_app(viewModel));
+    await tester.pumpAndSettle();
+    final Finder button = find.text('Continue with Apple');
+    await tester.tap(find.text('Token'));
+    await tester.pumpAndSettle();
+    expect(button, findsNothing);
+
+    await tester.tap(find.text('Email'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('Home Page'), findsOneWidget);
+
+    viewModel.dispose();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('Apple login is not offered on Android', (
+    WidgetTester tester,
+  ) async {
+    final LoginViewModel viewModel = LoginViewModel(
+      authService: FakeAuthService(),
+    );
+    await tester.pumpWidget(_app(viewModel));
+    await tester.pumpAndSettle();
+    expect(find.text('Continue with Apple'), findsNothing);
+    expect(find.text('Continue with Google'), findsOneWidget);
+
+    viewModel.dispose();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('Google is not offered for token login', (
     WidgetTester tester,

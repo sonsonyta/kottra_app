@@ -966,6 +966,9 @@ class AppLocalizationsKm extends AppLocalizations {
   String get loginGoogle => 'បន្តជាមួយ Google';
 
   @override
+  String get loginApple => 'បន្តជាមួយ Apple';
+
+  @override
   String get loginForgotPassword => 'ភ្លេចពាក្យសម្ងាត់?';
 
   @override
@@ -1032,4 +1035,69 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get expensesTheRest => 'ផ្សេងៗទៀត';
+
+  @override
+  String get deleteAccount => 'លុបគណនី';
+
+  @override
+  String get deleteAccountInfo =>
+      'វានឹងលុបការចូល ប្រវត្តិរូប និងរូបថតរបស់អ្នក ហើយដកអ្នកចេញពីហាងទាំងអស់។ មិនអាចត្រឡប់វិញបានទេ។';
+
+  @override
+  String get deleteAccountEmployeeInfo =>
+      'ហាងរបស់អ្នកគ្រប់គ្រងគណនីនេះ ដូច្នេះយើងនឹងស្នើឱ្យហាងលុបវា។ អ្នកនៅតែអាចប្រើកម្មវិធីបានរហូតដល់ហាងលុប។';
+
+  @override
+  String get deleteAccountKept =>
+      'ហាងរក្សាទុកកំណត់ត្រារបស់ខ្លួន ដូចជាការលក់ វត្តមាន និងប្រាក់ខែ។';
+
+  @override
+  String get deleteAccountPassword => 'បញ្ចូលពាក្យសម្ងាត់ដើម្បីបញ្ជាក់';
+
+  @override
+  String get deleteAccountAppleHint =>
+      'អ្នកនឹងចូលតាម Apple ម្តងទៀត ដើម្បីបញ្ជាក់ថាជាអ្នក។';
+
+  @override
+  String get deleteAccountGoogleHint =>
+      'អ្នកនឹងចូលតាម Google ម្តងទៀត ដើម្បីបញ្ជាក់ថាជាអ្នក។';
+
+  @override
+  String get deleteAccountConfirm => 'លុបគណនីរបស់អ្នក?';
+
+  @override
+  String get deleteAccountConfirmMessage => 'មិនអាចត្រឡប់វិញបានទេ។';
+
+  @override
+  String get deleteAccountRequestConfirm => 'ស្នើឱ្យហាងលុបគណនីរបស់អ្នក?';
+
+  @override
+  String get deleteAccountSendRequest => 'ផ្ញើសំណើ';
+
+  @override
+  String get deleteAccountRequested =>
+      'បានផ្ញើសំណើហើយ។ គណនីរបស់អ្នកនឹងត្រូវលុប ពេលហាងយល់ព្រម។';
+
+  @override
+  String get deleteAccountDone => 'គណនីរបស់អ្នកត្រូវបានលុប។';
+
+  @override
+  String get deleteAccountErrorNoPassword => 'សូមបញ្ចូលពាក្យសម្ងាត់។';
+
+  @override
+  String get deleteAccountErrorWrongPassword =>
+      'ពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។ សូមព្យាយាមម្តងទៀត។';
+
+  @override
+  String get deleteAccountErrorWrongAccount =>
+      'នេះជាគណនីផ្សេង។ សូមជ្រើសរើសគណនីដែលអ្នកបានចូល។';
+
+  @override
+  String deleteAccountErrorOwnsStore(String stores) {
+    return 'អ្នកជាម្ចាស់តែម្នាក់គត់នៃ៖ $stores។ សូមបន្ថែមម្ចាស់ម្នាក់ទៀត ឬលុបហាងក្នុង Kottra POS ជាមុនសិន។';
+  }
+
+  @override
+  String get deleteAccountErrorUnknown =>
+      'មិនអាចលុបគណនីបានទេ។ សូមព្យាយាមម្តងទៀត។';
 }

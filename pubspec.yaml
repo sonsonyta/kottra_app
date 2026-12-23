@@ -69,6 +69,8 @@ dependencies:
   # 4.13.0 and the other FlutterFire plugins, or iOS package resolution
   # fails. Upgrade it together with them.
   firebase_remote_config: 6.5.6
+  sign_in_with_apple: ^8.2.0
+  crypto: ^3.0.8
 dev_dependencies:
   flutter_test:
     sdk: flutter

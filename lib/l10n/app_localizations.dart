@@ -1829,6 +1829,12 @@ abstract class AppLocalizations {
   /// **'Continue with Google'**
   String get loginGoogle;
 
+  /// No description provided for @loginApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get loginApple;
+
   /// No description provided for @loginForgotPassword.
   ///
   /// In en, this message translates to:
@@ -1954,6 +1960,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything else'**
   String get expensesTheRest;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your login, profile and photo, and removes you from every store. It can\'t be undone.'**
+  String get deleteAccountInfo;
+
+  /// No description provided for @deleteAccountEmployeeInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your store manages this account, so we\'ll ask them to delete it. You can keep using the app until they do.'**
+  String get deleteAccountEmployeeInfo;
+
+  /// No description provided for @deleteAccountKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The store keeps its own records, such as sales, attendance and payroll.'**
+  String get deleteAccountKept;
+
+  /// No description provided for @deleteAccountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password to confirm'**
+  String get deleteAccountPassword;
+
+  /// No description provided for @deleteAccountAppleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll sign in with Apple again to confirm it\'s you.'**
+  String get deleteAccountAppleHint;
+
+  /// No description provided for @deleteAccountGoogleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll sign in with Google again to confirm it\'s you.'**
+  String get deleteAccountGoogleHint;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be undone.'**
+  String get deleteAccountConfirmMessage;
+
+  /// No description provided for @deleteAccountRequestConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your store to delete your account?'**
+  String get deleteAccountRequestConfirm;
+
+  /// No description provided for @deleteAccountSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get deleteAccountSendRequest;
+
+  /// No description provided for @deleteAccountRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. Your account will be deleted once your store approves it.'**
+  String get deleteAccountRequested;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get deleteAccountDone;
+
+  /// No description provided for @deleteAccountErrorNoPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get deleteAccountErrorNoPassword;
+
+  /// No description provided for @deleteAccountErrorWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That password isn\'t right. Try again.'**
+  String get deleteAccountErrorWrongPassword;
+
+  /// No description provided for @deleteAccountErrorWrongAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s a different account. Choose the one you logged in with.'**
+  String get deleteAccountErrorWrongAccount;
+
+  /// No description provided for @deleteAccountErrorOwnsStore.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re the only owner of: {stores}. Add another owner or delete the store in Kottra POS first.'**
+  String deleteAccountErrorOwnsStore(String stores);
+
+  /// No description provided for @deleteAccountErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete your account. Try again.'**
+  String get deleteAccountErrorUnknown;
 }
 
 class _AppLocalizationsDelegate

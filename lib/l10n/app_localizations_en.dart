@@ -973,6 +973,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginGoogle => 'Continue with Google';
 
   @override
+  String get loginApple => 'Continue with Apple';
+
+  @override
   String get loginForgotPassword => 'Forgot password?';
 
   @override
@@ -1039,4 +1042,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expensesTheRest => 'Everything else';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountInfo =>
+      'This deletes your login, profile and photo, and removes you from every store. It can\'t be undone.';
+
+  @override
+  String get deleteAccountEmployeeInfo =>
+      'Your store manages this account, so we\'ll ask them to delete it. You can keep using the app until they do.';
+
+  @override
+  String get deleteAccountKept =>
+      'The store keeps its own records, such as sales, attendance and payroll.';
+
+  @override
+  String get deleteAccountPassword => 'Enter your password to confirm';
+
+  @override
+  String get deleteAccountAppleHint =>
+      'You\'ll sign in with Apple again to confirm it\'s you.';
+
+  @override
+  String get deleteAccountGoogleHint =>
+      'You\'ll sign in with Google again to confirm it\'s you.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmMessage => 'This can\'t be undone.';
+
+  @override
+  String get deleteAccountRequestConfirm =>
+      'Ask your store to delete your account?';
+
+  @override
+  String get deleteAccountSendRequest => 'Send request';
+
+  @override
+  String get deleteAccountRequested =>
+      'Request sent. Your account will be deleted once your store approves it.';
+
+  @override
+  String get deleteAccountDone => 'Your account was deleted.';
+
+  @override
+  String get deleteAccountErrorNoPassword => 'Enter your password.';
+
+  @override
+  String get deleteAccountErrorWrongPassword =>
+      'That password isn\'t right. Try again.';
+
+  @override
+  String get deleteAccountErrorWrongAccount =>
+      'That\'s a different account. Choose the one you logged in with.';
+
+  @override
+  String deleteAccountErrorOwnsStore(String stores) {
+    return 'You\'re the only owner of: $stores. Add another owner or delete the store in Kottra POS first.';
+  }
+
+  @override
+  String get deleteAccountErrorUnknown =>
+      'Couldn\'t delete your account. Try again.';
 }

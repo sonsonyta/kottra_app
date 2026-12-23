@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +10,7 @@ import 'package:kottra_app/services/qr_image_service.dart';
 import 'package:kottra_app/theme/locale_controller.dart';
 import 'package:kottra_app/view_models/login_view_model.dart';
 import 'package:kottra_app/widgets/google_logo.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 const BorderRadius _fieldRadius = BorderRadius.all(Radius.circular(12));
 const Duration _resizeDuration = Duration(milliseconds: 200);
@@ -221,7 +223,7 @@ class _LoginScreenState extends State<LoginScreen> {
           const SizedBox(height: 12),
           _buildOrDivider(l10n, c),
           const SizedBox(height: 12),
-          // Employees log in with a token; Google is for store users.
+          // Employees log in with a token; Google and Apple are for store users.
           if (_showTokenLogin)
             _buildAlternativeButton(
               c: c,
@@ -229,13 +231,19 @@ class _LoginScreenState extends State<LoginScreen> {
               label: l10n.loginScanQr,
               onPressed: _scanToken,
             )
-          else
+          else ...[
+            // The App Store requires it next to Google.
+            if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+              _buildAppleButton(l10n, c),
+              const SizedBox(height: 12),
+            ],
             _buildAlternativeButton(
               c: c,
               icon: const GoogleLogo(),
               label: l10n.loginGoogle,
               onPressed: () => _logIn(_viewModel.loginWithGoogle),
             ),
+          ],
         ],
       ),
     );
@@ -473,16 +481,34 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  /// Apple only allows its logo and title in black or white.
+  Widget _buildAppleButton(AppLocalizations l10n, AppColors c) {
+    final Color color = Theme.of(context).brightness == Brightness.dark
+        ? Colors.white
+        : Colors.black;
+    return _buildAlternativeButton(
+      c: c,
+      foreground: color,
+      icon: CustomPaint(
+        size: const Size(17, 20),
+        painter: AppleLogoPainter(color: color),
+      ),
+      label: l10n.loginApple,
+      onPressed: () => _logIn(_viewModel.loginWithApple),
+    );
+  }
+
   Widget _buildAlternativeButton({
     required AppColors c,
     required Widget icon,
     required String label,
     required VoidCallback onPressed,
+    Color? foreground,
   }) {
     return OutlinedButton.icon(
       onPressed: _viewModel.isLoading ? null : onPressed,
       style: OutlinedButton.styleFrom(
-        foregroundColor: c.textPrimary,
+        foregroundColor: foreground ?? c.textPrimary,
         minimumSize: const Size.fromHeight(52),
         shape: const StadiumBorder(),
         side: BorderSide(color: c.fieldBorder),

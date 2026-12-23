@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:kottra_app/services/notification_service.dart';
 import 'package:kottra_app/services/user_service.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 /// Notice left when a Resigned or Terminated employee is signed out. The login
 /// screen shows its own translated text for it.
@@ -36,6 +39,9 @@ abstract class AuthServiceBase {
 
   /// Returns false when the user closed Google's sign-in window.
   Future<bool> signInWithGoogle();
+
+  /// iOS only. Returns false when the user closed Apple's sign-in window.
+  Future<bool> signInWithApple();
 
   Future<void> signInWithEmployeeToken(String loginToken);
 
@@ -83,8 +89,8 @@ class AuthService implements AuthServiceBase {
     );
   }
 
-  @override
-  Future<bool> signInWithGoogle() async {
+  /// Opens Google's sign-in window. Null when the user closed it.
+  Future<AuthCredential?> requestGoogleCredential() async {
     await _initializeGoogle();
     final GoogleSignInAccount googleUser;
     try {
@@ -93,16 +99,72 @@ class AuthService implements AuthServiceBase {
       if (error.code == GoogleSignInExceptionCode.canceled) {
         // Android also reports a missing SHA-1 fingerprint this way.
         debugPrint('Google sign-in canceled: ${error.description}');
-        return false;
+        return null;
       }
       rethrow;
     }
     final GoogleSignInAuthentication googleAuth = googleUser.authentication;
 
-    final AuthCredential credential = GoogleAuthProvider.credential(
-      idToken: googleAuth.idToken,
-    );
+    return GoogleAuthProvider.credential(idToken: googleAuth.idToken);
+  }
 
+  @override
+  Future<bool> signInWithGoogle() async {
+    final AuthCredential? credential = await requestGoogleCredential();
+    if (credential == null) return false;
+    await _signInWithCredential(credential);
+    return true;
+  }
+
+  /// Opens Apple's sign-in window. Null when the user closed it. The
+  /// authorization code is for revoking Apple's access when the account is
+  /// deleted.
+  ///
+  /// Not Firebase's own `signInWithProvider`: after a canceled
+  /// reauthentication, its next Apple login never finishes.
+  Future<({AuthCredential credential, String authorizationCode})?>
+  requestAppleCredential() async {
+    final String nonce = generateNonce();
+    final AuthorizationCredentialAppleID apple;
+    try {
+      apple = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+        nonce: sha256.convert(utf8.encode(nonce)).toString(),
+      );
+    } on SignInWithAppleAuthorizationException catch (error) {
+      if (error.code == AuthorizationErrorCode.canceled) return null;
+      rethrow;
+    }
+    final String? idToken = apple.identityToken;
+    if (idToken == null) {
+      throw const FormatException('Apple did not return an identity token.');
+    }
+    return (
+      credential: AppleAuthProvider.credentialWithIDToken(
+        idToken,
+        nonce,
+        // Apple only gives the name the first time.
+        AppleFullPersonName(
+          givenName: apple.givenName,
+          familyName: apple.familyName,
+        ),
+      ),
+      authorizationCode: apple.authorizationCode,
+    );
+  }
+
+  @override
+  Future<bool> signInWithApple() async {
+    final apple = await requestAppleCredential();
+    if (apple == null) return false;
+    await _signInWithCredential(apple.credential);
+    return true;
+  }
+
+  Future<void> _signInWithCredential(AuthCredential credential) async {
     final UserCredential result = await _firebaseAuth.signInWithCredential(
       credential,
     );
@@ -111,11 +173,10 @@ class AuthService implements AuthServiceBase {
       // Not awaited: login must not wait for it, or fail with it.
       unawaited(_ensureProfile(user));
     }
-    return true;
   }
 
   /// Store owners find people to add by their profile. Checked at every Google
-  /// login, so one that failed to save is created the next time.
+  /// or Apple login, so one that failed to save is created the next time.
   Future<void> _ensureProfile(User user) async {
     try {
       await _userService.createProfileIfMissing(
