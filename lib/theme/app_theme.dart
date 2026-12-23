@@ -20,6 +20,12 @@ ThemeData _buildTheme(Brightness brightness, AppColors c) {
     seedColor: kBrandPrimary,
     brightness: brightness,
     primary: c.primary,
+    onPrimary: Colors.white,
+    // Selected segments and the time picker's AM/PM switch.
+    secondaryContainer: c.infoLight,
+    onSecondaryContainer: c.textPrimary,
+    tertiaryContainer: c.infoLight,
+    onTertiaryContainer: c.textPrimary,
     surface: c.surface,
     error: c.error,
   );

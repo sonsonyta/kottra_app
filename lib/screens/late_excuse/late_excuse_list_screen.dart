@@ -7,6 +7,7 @@ import 'package:kottra_app/screens/tabs/approval_info.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/view_models/late_excuse_view_model.dart';
 import 'package:kottra_app/view_models/profile_view_model.dart';
+import 'package:kottra_app/widgets/brand_app_bar.dart';
 
 class LateExcuseListScreen extends StatefulWidget {
   const LateExcuseListScreen({super.key, required this.profileViewModel});
@@ -42,18 +43,7 @@ class _LateExcuseListScreenState extends State<LateExcuseListScreen> {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.primary,
-        title: Text(
-          l10n.lateExcusesTitle,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-            fontSize: 20,
-          ),
-        ),
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
+      appBar: brandAppBar(context, l10n.lateExcusesTitle),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {

@@ -6,6 +6,7 @@ import 'package:kottra_app/screens/tabs/tab_helpers.dart';
 import 'package:kottra_app/view_models/leave_view_model.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:kottra_app/l10n/app_localizations.dart';
+import 'package:kottra_app/widgets/brand_app_bar.dart';
 
 class RequestLeaveScreen extends StatefulWidget {
   const RequestLeaveScreen({super.key, required this.viewModel});
@@ -71,26 +72,12 @@ class _RequestLeaveScreenState extends State<RequestLeaveScreen> {
   }
 
   Future<void> _pickDate(BuildContext context, bool isStart) async {
-    final c = appColors(context);
     final initialDate = isStart ? _startDate : _endDate;
     final picked = await showDatePicker(
       context: context,
       initialDate: initialDate,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
-              primary: c.primary,
-              onPrimary: Colors.white,
-              surface: c.surface,
-              onSurface: c.textPrimary,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
 
     if (picked != null) {
@@ -153,18 +140,7 @@ class _RequestLeaveScreenState extends State<RequestLeaveScreen> {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.primary,
-        title: Text(
-          l10n.requestLeave,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-            fontSize: 20,
-          ),
-        ),
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
+      appBar: brandAppBar(context, l10n.requestLeave),
       body: ListenableBuilder(
         listenable: widget.viewModel,
         builder: (context, _) {
@@ -449,7 +425,7 @@ class _LeaveDaysSummary extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final b = balance;
     final over = b != null && b.over > 0;
-    final danger = Colors.red.shade700;
+    final danger = c.error;
 
     Widget row(IconData icon, String label, String value, {Color? color}) =>
         Row(

@@ -6,6 +6,7 @@ import 'package:kottra_app/screens/tabs/shared_widgets.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/view_models/profile_view_model.dart';
 import 'package:kottra_app/view_models/schedule_view_model.dart';
+import 'package:kottra_app/widgets/brand_app_bar.dart';
 
 /// Read-only view of the employee's scheduled days off and store-wide holidays,
 /// laid out as a month calendar with navigation.
@@ -42,18 +43,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.primary,
-        title: Text(
-          l10n.scheduleTitle,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-            fontSize: 20,
-          ),
-        ),
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
+      appBar: brandAppBar(context, l10n.scheduleTitle),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {

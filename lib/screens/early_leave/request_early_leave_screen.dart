@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:kottra_app/l10n/app_localizations.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/view_models/early_leave_view_model.dart';
+import 'package:kottra_app/widgets/brand_app_bar.dart';
 
 /// Ask in advance to leave before the end of a shift: the day, the time the
 /// employee will leave, and a reason.
@@ -101,18 +102,7 @@ class _RequestEarlyLeaveScreenState extends State<RequestEarlyLeaveScreen> {
 
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.primary,
-        title: Text(
-          l10n.requestEarlyLeave,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-            fontSize: 20,
-          ),
-        ),
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
+      appBar: brandAppBar(context, l10n.requestEarlyLeave),
       body: ListenableBuilder(
         listenable: widget.viewModel,
         builder: (context, _) {

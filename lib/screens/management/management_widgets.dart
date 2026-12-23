@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:kottra_app/l10n/app_localizations.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
+import 'package:kottra_app/widgets/brand_app_bar.dart';
 
 // Widgets and helpers shared by the store-management tabs.
 
@@ -67,39 +68,17 @@ Future<String?> promptDecision(BuildContext context, String title) {
   );
 }
 
-/// Gradient header matching the employee tabs (e.g. Attendance, Payroll):
-/// white title over the primary gradient, drawn under the status bar.
-/// [bottom] hosts an optional tab bar.
+/// Header for the management tabs, which have nothing to go back to.
 PreferredSizeWidget managementAppBar(
   BuildContext context,
   String title, {
   PreferredSizeWidget? bottom,
-}) {
-  final c = appColors(context);
-  return AppBar(
-    automaticallyImplyLeading: false,
-    backgroundColor: c.primary,
-    elevation: 0,
-    title: Text(
-      title,
-      style: const TextStyle(
-        color: Colors.white,
-        fontWeight: FontWeight.w800,
-        fontSize: 20,
-      ),
-    ),
-    flexibleSpace: Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [c.primaryDark, c.primary],
-        ),
-      ),
-    ),
-    bottom: bottom,
-  );
-}
+}) => brandAppBar(
+  context,
+  title,
+  bottom: bottom,
+  automaticallyImplyLeading: false,
+);
 
 class SectionHeaderText extends StatelessWidget {
   const SectionHeaderText({super.key, required this.text, required this.color});

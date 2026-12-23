@@ -5,6 +5,7 @@ import 'package:kottra_app/l10n/app_localizations.dart';
 import 'package:kottra_app/models/attendance_record.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/view_models/late_excuse_view_model.dart';
+import 'package:kottra_app/widgets/brand_app_bar.dart';
 
 class RequestLateExcuseScreen extends StatefulWidget {
   const RequestLateExcuseScreen({super.key, required this.viewModel});
@@ -99,18 +100,7 @@ class _RequestLateExcuseScreenState extends State<RequestLateExcuseScreen> {
 
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.primary,
-        title: Text(
-          l10n.requestLateExcuse,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-            fontSize: 20,
-          ),
-        ),
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
+      appBar: brandAppBar(context, l10n.requestLateExcuse),
       body: ListenableBuilder(
         listenable: widget.viewModel,
         builder: (context, _) {

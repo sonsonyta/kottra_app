@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Brand seed used by both themes.
-const Color kBrandPrimary = Color(0xFF2E86DE);
+/// Kottra brand blue: the logo, the launch screen and the POS web app use it.
+const Color kBrandPrimary = Color(0xFF2579A6);
 
 /// Semantic color palette resolved per-brightness via [Theme.of].
 @immutable
@@ -55,11 +55,11 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color fieldBorder;
 
   static const AppColors light = AppColors(
-    primary: Color(0xFF2E86DE),
-    primaryDark: Color(0xFF1B5FA8),
-    background: Color(0xFFF0F6FF),
+    primary: kBrandPrimary,
+    primaryDark: Color(0xFF1A5F84),
+    background: Color(0xFFF0F7FC),
     surface: Colors.white,
-    surfaceMuted: Color(0xFFF5F8FD),
+    surfaceMuted: Color(0xFFF8FBFD),
     textPrimary: Color(0xFF1A2E4A),
     textSecondary: Color(0xFF7E92B4),
     success: Color(0xFF27AE60),
@@ -68,20 +68,21 @@ class AppColors extends ThemeExtension<AppColors> {
     warningLight: Color(0xFFFEF3E8),
     error: Color(0xFFE74C3C),
     errorLight: Color(0xFFFDECEA),
-    infoLight: Color(0xFFEAF2FF),
-    divider: Color(0xFFE8EFF8),
+    infoLight: Color(0xFFE8F4FB),
+    divider: Color(0xFFE6EFF5),
     holiday: Color(0xFF8E44AD),
     holidayLight: Color(0xFFF5EEF8),
-    shadowSubtle: Color(0x0A2E86DE),
-    shadow: Color(0x1A2E86DE),
-    shadowStrong: Color(0x332E86DE),
+    shadowSubtle: Color(0x0A2579A6),
+    shadow: Color(0x1A2579A6),
+    shadowStrong: Color(0x332579A6),
     fieldFill: Color(0xFFFDFEFF),
-    fieldBorder: Color(0xFFDCE7F7),
+    fieldBorder: Color(0xFFD8E6EF),
   );
 
   static const AppColors dark = AppColors(
-    primary: Color(0xFF4A9DFF),
-    primaryDark: Color(0xFF2E86DE),
+    // Lightened so it stays readable on dark surfaces and under white text.
+    primary: Color(0xFF3898CC),
+    primaryDark: kBrandPrimary,
     background: Color(0xFF0F1620),
     surface: Color(0xFF1A2333),
     surfaceMuted: Color(0xFF202B40),
@@ -93,7 +94,7 @@ class AppColors extends ThemeExtension<AppColors> {
     warningLight: Color(0xFF332720),
     error: Color(0xFFE74C3C),
     errorLight: Color(0xFF3A211E),
-    infoLight: Color(0xFF1B2940),
+    infoLight: Color(0xFF1B3042),
     divider: Color(0xFF243049),
     holiday: Color(0xFFB07CD8),
     holidayLight: Color(0xFF2A1E33),

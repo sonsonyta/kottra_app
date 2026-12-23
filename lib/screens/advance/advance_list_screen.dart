@@ -8,6 +8,7 @@ import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/screens/tabs/tab_helpers.dart';
 import 'package:kottra_app/view_models/profile_view_model.dart';
 import 'package:kottra_app/view_models/salary_advance_view_model.dart';
+import 'package:kottra_app/widgets/brand_app_bar.dart';
 
 class AdvanceListScreen extends StatefulWidget {
   const AdvanceListScreen({super.key, required this.profileViewModel});
@@ -44,18 +45,7 @@ class _AdvanceListScreenState extends State<AdvanceListScreen> {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.primary,
-        title: Text(
-          l10n.myAdvances,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-            fontSize: 20,
-          ),
-        ),
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
+      appBar: brandAppBar(context, l10n.myAdvances),
       body: ListenableBuilder(
         listenable: _advanceViewModel,
         builder: (context, _) {

@@ -5,6 +5,7 @@ import 'package:kottra_app/screens/management/store_management_screen.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/services/store_service.dart';
 import 'package:kottra_app/view_models/manager_view_model.dart';
+import 'package:kottra_app/widgets/brand_app_bar.dart';
 
 /// Home for store users who sign in with email/password (Owner, Admin,
 /// Manager, …). The home is the selected store's management dashboard; the
@@ -104,10 +105,9 @@ class _ManagerScreenState extends State<ManagerScreen> {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.surface,
-        elevation: 0,
-        title: Text(l10n.selectStore),
+      appBar: brandAppBar(
+        context,
+        l10n.selectStore,
         actions: [
           IconButton(
             icon: const Icon(Icons.logout_rounded),

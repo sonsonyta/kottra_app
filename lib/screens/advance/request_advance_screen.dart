@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kottra_app/l10n/app_localizations.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/view_models/salary_advance_view_model.dart';
+import 'package:kottra_app/widgets/brand_app_bar.dart';
 
 class RequestAdvanceScreen extends StatefulWidget {
   const RequestAdvanceScreen({super.key, required this.viewModel});
@@ -59,18 +60,7 @@ class _RequestAdvanceScreenState extends State<RequestAdvanceScreen> {
     final currency = widget.viewModel.currency.value;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.primary,
-        title: Text(
-          l10n.requestAdvance,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-            fontSize: 20,
-          ),
-        ),
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
+      appBar: brandAppBar(context, l10n.requestAdvance),
       body: ListenableBuilder(
         listenable: widget.viewModel,
         builder: (context, _) {
