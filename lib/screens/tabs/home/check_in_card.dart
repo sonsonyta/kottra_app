@@ -1,7 +1,6 @@
-import 'dart:typed_data';
-
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../models/hr_employee.dart';
@@ -171,15 +170,19 @@ class CheckInCard extends StatelessWidget {
       final String message;
       if (result.queuedOffline) {
         message = localizations.checkInQueuedOffline;
+        HapticFeedback.lightImpact();
       } else if (result.alreadyCheckedIn) {
         message = localizations.alreadyCheckedIn;
       } else if (result.success) {
         message = localizations.checkInSuccess(result.status.value);
+        HapticFeedback.mediumImpact();
       } else {
         message = localizations.checkInFailed;
+        HapticFeedback.heavyImpact();
       }
       messenger.showSnackBar(SnackBar(content: Text(message)));
     } catch (error) {
+      HapticFeedback.heavyImpact();
       messenger.showSnackBar(
         SnackBar(content: Text(_formatCheckInError(error, localizations))),
       );
@@ -215,15 +218,19 @@ class CheckInCard extends StatelessWidget {
       final String message;
       if (result.queuedOffline) {
         message = localizations.checkOutQueuedOffline;
+        HapticFeedback.lightImpact();
       } else if (result.alreadyCheckedOut) {
         message = localizations.alreadyCheckedOut;
       } else if (result.success) {
         message = localizations.checkOutSuccess;
+        HapticFeedback.mediumImpact();
       } else {
         message = localizations.checkOutFailed;
+        HapticFeedback.heavyImpact();
       }
       messenger.showSnackBar(SnackBar(content: Text(message)));
     } catch (error) {
+      HapticFeedback.heavyImpact();
       messenger.showSnackBar(
         SnackBar(content: Text(_formatCheckInError(error, localizations))),
       );
