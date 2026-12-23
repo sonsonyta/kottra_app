@@ -40,6 +40,30 @@ void main() {
     expect(find.text('42'), findsOneWidget);
   });
 
+  testWidgets('splits net sales into paid and unpaid', (tester) async {
+    report = const DailySalesReport(
+      day: DailySales(gross: 1300, net: 1234.5, unpaid: 84.5, bills: 42),
+      previousDay: DailySales(),
+    );
+    await pump(tester);
+    expect(find.text('Paid'), findsOneWidget);
+    expect(find.text(r'$1,150.00'), findsOneWidget);
+    expect(find.text('Unpaid'), findsOneWidget);
+    expect(find.text(r'$84.50'), findsOneWidget);
+    expect(find.text('42'), findsOneWidget);
+  });
+
+  testWidgets('leaves paid and unpaid out when unknown', (tester) async {
+    report = const DailySalesReport(
+      day: DailySales(net: 10, bills: 42),
+      previousDay: DailySales(),
+    );
+    await pump(tester);
+    expect(find.text('Paid'), findsNothing);
+    expect(find.text('Unpaid'), findsNothing);
+    expect(find.text('42'), findsOneWidget);
+  });
+
   testWidgets('large riel amounts fit a narrow phone in Khmer', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
@@ -49,6 +73,7 @@ void main() {
         gross: 1234567890,
         discount: 123456789,
         net: 1111111101,
+        unpaid: 111111101,
         bills: 12345,
       ),
       previousDay: DailySales(net: 987654321),

@@ -52,4 +52,16 @@ void main() {
     expect(report.day.net, 0);
     expect(parse({}).day.net, 0);
   });
+
+  test('paid is what is left of net after unpaid', () {
+    final report = parse({
+      'days': [
+        {'date': '2026-12-22', 'net': 100},
+        {'date': '2026-12-23', 'net': 100, 'unpaid': 30},
+      ],
+    });
+    expect(report.day.paid, 70);
+    expect(report.previousDay.unpaid, isNull);
+    expect(report.previousDay.paid, isNull);
+  });
 }

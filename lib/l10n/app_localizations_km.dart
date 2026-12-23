@@ -1005,6 +1005,12 @@ class AppLocalizationsKm extends AppLocalizations {
   String get salesDiscount => 'បញ្ចុះតម្លៃ';
 
   @override
+  String get salesPaid => 'បានបង់';
+
+  @override
+  String get salesUnpaid => 'មិនទាន់បង់';
+
+  @override
   String get salesBills => 'វិក្កយបត្រ';
 
   @override

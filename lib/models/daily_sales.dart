@@ -7,18 +7,27 @@ class DailySales {
     this.gross = 0,
     this.discount = 0,
     this.net = 0,
+    this.unpaid,
     this.bills = 0,
   });
 
   final double gross;
   final double discount;
   final double net;
+
+  /// Part of [net] customers still owed when their shift ended. A payment in a
+  /// later shift doesn't lower it. Null when the server doesn't report it yet.
+  final double? unpaid;
   final int bills;
+
+  /// Part of [net] already paid; null when [unpaid] is unknown.
+  double? get paid => unpaid == null ? null : net - unpaid!;
 
   factory DailySales.fromMap(Map<String, dynamic> map) => DailySales(
     gross: _number(map['gross']).toDouble(),
     discount: _number(map['discount']).toDouble(),
     net: _number(map['net']).toDouble(),
+    unpaid: map['unpaid'] is num ? _number(map['unpaid']).toDouble() : null,
     bills: _number(map['bills']).toInt(),
   );
 

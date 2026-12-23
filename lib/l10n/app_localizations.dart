@@ -1901,6 +1901,18 @@ abstract class AppLocalizations {
   /// **'Discount'**
   String get salesDiscount;
 
+  /// No description provided for @salesPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get salesPaid;
+
+  /// No description provided for @salesUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get salesUnpaid;
+
   /// No description provided for @salesBills.
   ///
   /// In en, this message translates to:

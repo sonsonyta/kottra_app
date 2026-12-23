@@ -1012,6 +1012,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salesDiscount => 'Discount';
 
   @override
+  String get salesPaid => 'Paid';
+
+  @override
+  String get salesUnpaid => 'Unpaid';
+
+  @override
   String get salesBills => 'Bills';
 
   @override

@@ -315,6 +315,8 @@
   "netSales": "ការលក់សុទ្ធ",
   "grossSales": "ការលក់សរុប",
   "salesDiscount": "បញ្ចុះតម្លៃ",
+  "salesPaid": "បានបង់",
+  "salesUnpaid": "មិនទាន់បង់",
   "salesBills": "វិក្កយបត្រ",
   "previousDayAmount": "ថ្ងៃមុន៖ {amount}",
   "dailyExpenses": "ចំណាយប្រចាំថ្ងៃ",

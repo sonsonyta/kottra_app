@@ -26,6 +26,12 @@ class DailySalesCard extends StatelessWidget {
       errorText: l10n.dailySalesError,
       builder: (context, report) {
         String money(double amount) => formatMoney(amount, report.currency);
+        final paid = report.day.paid;
+        final unpaid = report.day.unpaid;
+        final bills = _Figure(
+          label: l10n.salesBills,
+          value: NumberFormat.decimalPattern('en').format(report.day.bills),
+        );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -35,6 +41,26 @@ class DailySalesCard extends StatelessWidget {
               previousAmount: money(report.previousDay.net),
             ),
             Divider(height: 24, color: c.divider),
+            if (paid != null && unpaid != null) ...[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [
+                  _Figure(
+                    label: l10n.salesPaid,
+                    value: money(paid),
+                    color: c.success,
+                  ),
+                  _Figure(
+                    label: l10n.salesUnpaid,
+                    value: money(unpaid),
+                    color: unpaid > 0 ? c.error : null,
+                  ),
+                  bills,
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 12,
@@ -44,12 +70,8 @@ class DailySalesCard extends StatelessWidget {
                   label: l10n.salesDiscount,
                   value: money(report.day.discount),
                 ),
-                _Figure(
-                  label: l10n.salesBills,
-                  value: NumberFormat.decimalPattern(
-                    'en',
-                  ).format(report.day.bills),
-                ),
+                // Keeps the columns lined up with the row above.
+                if (paid != null) const Spacer() else bills,
               ],
             ),
           ],
@@ -60,10 +82,11 @@ class DailySalesCard extends StatelessWidget {
 }
 
 class _Figure extends StatelessWidget {
-  const _Figure({required this.label, required this.value});
+  const _Figure({required this.label, required this.value, this.color});
 
   final String label;
   final String value;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +105,7 @@ class _Figure extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: c.textPrimary,
+                color: color ?? c.textPrimary,
               ),
             ),
           ),
