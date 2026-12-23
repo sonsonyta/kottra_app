@@ -472,5 +472,25 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dailySales": "Daily sales",
+  "dailySalesRefresh": "Refresh sales",
+  "dailySalesError": "Couldn't load sales. Try again.",
+  "netSales": "Net sales",
+  "grossSales": "Gross sales",
+  "salesDiscount": "Discount",
+  "salesBills": "Bills",
+  "previousDayAmount": "Previous day: {amount}",
+  "@previousDayAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyExpenses": "Daily expenses",
+  "dailyExpensesRefresh": "Refresh expenses",
+  "dailyExpensesError": "Couldn't load expenses. Try again.",
+  "totalExpenses": "Total expenses",
+  "expensesTheRest": "Everything else"
 }

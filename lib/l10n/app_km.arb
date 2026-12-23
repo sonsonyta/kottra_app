@@ -308,5 +308,18 @@
   "loginHidePassword": "លាក់ពាក្យសម្ងាត់",
   "loginInProgress": "សូមរង់ចាំ",
   "loginErrorMissingEmail": "សូមបញ្ចូលអ៊ីមែលរបស់អ្នកជាមុនសិន ដើម្បីទទួលតំណកំណត់ពាក្យសម្ងាត់ថ្មី។",
-  "loginResetSent": "ប្រសិនបើ {email} មានគណនី យើងបានផ្ញើតំណសម្រាប់កំណត់ពាក្យសម្ងាត់ថ្មី។ សូមពិនិត្យប្រអប់ Spam ផងដែរ។"
+  "loginResetSent": "ប្រសិនបើ {email} មានគណនី យើងបានផ្ញើតំណសម្រាប់កំណត់ពាក្យសម្ងាត់ថ្មី។ សូមពិនិត្យប្រអប់ Spam ផងដែរ។",
+  "dailySales": "ការលក់ប្រចាំថ្ងៃ",
+  "dailySalesRefresh": "ផ្ទុកការលក់ឡើងវិញ",
+  "dailySalesError": "មិនអាចផ្ទុកការលក់បានទេ។ សូមព្យាយាមម្តងទៀត។",
+  "netSales": "ការលក់សុទ្ធ",
+  "grossSales": "ការលក់សរុប",
+  "salesDiscount": "បញ្ចុះតម្លៃ",
+  "salesBills": "វិក្កយបត្រ",
+  "previousDayAmount": "ថ្ងៃមុន៖ {amount}",
+  "dailyExpenses": "ចំណាយប្រចាំថ្ងៃ",
+  "dailyExpensesRefresh": "ផ្ទុកចំណាយឡើងវិញ",
+  "dailyExpensesError": "មិនអាចផ្ទុកចំណាយបានទេ។ សូមព្យាយាមម្តងទៀត។",
+  "totalExpenses": "ចំណាយសរុប",
+  "expensesTheRest": "ផ្សេងៗទៀត"
 }

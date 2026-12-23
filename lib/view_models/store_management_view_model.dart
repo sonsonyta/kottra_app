@@ -8,6 +8,8 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:kottra_app/models/app_user.dart';
 import 'package:kottra_app/models/hr_employee.dart';
 import 'package:kottra_app/config/feature_flags.dart';
+import 'package:kottra_app/models/daily_expenses.dart';
+import 'package:kottra_app/models/daily_sales.dart';
 import 'package:kottra_app/models/early_leave_request.dart';
 import 'package:kottra_app/models/late_excuse_request.dart';
 import 'package:kottra_app/models/leave_request.dart';
@@ -21,10 +23,12 @@ import 'package:kottra_app/services/late_excuse_service.dart';
 import 'package:kottra_app/services/leave_service.dart';
 import 'package:kottra_app/services/notification_service.dart';
 import 'package:kottra_app/services/salary_advance_service.dart';
+import 'package:kottra_app/services/store_report_service.dart';
 import 'package:kottra_app/services/store_service.dart';
 import 'package:kottra_app/services/user_service.dart';
 import 'package:kottra_app/view_models/attendance_view_model.dart'
     hide LeaveType;
+import 'package:kottra_app/view_models/daily_report_view_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Backs the management dashboard for a single store the manager/owner selected.
@@ -45,6 +49,7 @@ class StoreManagementViewModel extends ChangeNotifier {
     UserService? userService,
     EmployeeService? employeeService,
     ActorNameService? actorNameService,
+    StoreReportService? reportService,
     AttendanceViewModel Function(({String storeId, String employeeId}))?
     selfAttendanceFactory,
   }) : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance,
@@ -61,6 +66,21 @@ class StoreManagementViewModel extends ChangeNotifier {
            ((identity) => AttendanceViewModel(identity: identity)) {
     _selectedDate = _startOfToday();
     _homeDate = _selectedDate;
+    if (DailyReportViewModel.canView(membership.userRole)) {
+      final reports = reportService ?? StoreReportService();
+      if (FeatureFlags.enableDailySales) {
+        _dailySales = DailyReportViewModel(
+          date: _homeDate,
+          load: (date) => reports.getDailySales(storeId, date),
+        );
+      }
+      if (FeatureFlags.enableDailyExpenses) {
+        _dailyExpenses = DailyReportViewModel(
+          date: _homeDate,
+          load: (date) => reports.getDailyExpenses(storeId, date),
+        );
+      }
+    }
     _displayName = _firebaseAuth.currentUser?.displayName;
     _loadNotificationPref();
     _subscribeUser();
@@ -447,6 +467,22 @@ class StoreManagementViewModel extends ChangeNotifier {
   StreamSubscription<List<AttendanceRecord>>? _homeSub;
   Timer? _midnightTimer;
   late DateTime _homeDate;
+
+  /// POS sales on [homeDate], or null when the user's role can't see them.
+  DailyReportViewModel<DailySalesReport>? get dailySales => _dailySales;
+  DailyReportViewModel<DailySalesReport>? _dailySales;
+
+  /// POS expenses on [homeDate], or null when the user's role can't see them.
+  DailyReportViewModel<DailyExpensesReport>? get dailyExpenses =>
+      _dailyExpenses;
+  DailyReportViewModel<DailyExpensesReport>? _dailyExpenses;
+
+  /// Reloads the reports, which don't update on their own.
+  void refreshDailyReports() {
+    _dailySales?.refresh();
+    _dailyExpenses?.refresh();
+  }
+
   List<AttendanceRecord> _homeAttendance = const [];
   bool _homeLoading = true;
 
@@ -478,6 +514,8 @@ class StoreManagementViewModel extends ChangeNotifier {
     final normalized = DateTime(date.year, date.month, date.day);
     if (normalized == _homeDate) return;
     _homeDate = normalized;
+    _dailySales?.setDate(normalized);
+    _dailyExpenses?.setDate(normalized);
     _subscribeHome();
     notifyListeners();
   }
@@ -804,6 +842,8 @@ class StoreManagementViewModel extends ChangeNotifier {
     _advanceSub?.cancel();
     _linkedEmployeeSub?.cancel();
     _selfAttendance?.dispose();
+    _dailySales?.dispose();
+    _dailyExpenses?.dispose();
     super.dispose();
   }
 }

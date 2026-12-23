@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:kottra_app/config/feature_flags.dart';
 import 'package:kottra_app/l10n/app_localizations.dart';
+import 'package:kottra_app/screens/management/home/daily_expenses_card.dart';
+import 'package:kottra_app/screens/management/home/daily_sales_card.dart';
 import 'package:kottra_app/screens/management/management_widgets.dart';
 import 'package:kottra_app/screens/tabs/home/check_in_card.dart';
 import 'package:kottra_app/screens/tabs/shared_widgets.dart';
@@ -42,6 +44,8 @@ class ManagementHomeTab extends StatelessWidget {
     final c = appColors(context);
     final l10n = AppLocalizations.of(context)!;
     final selfAttendance = viewModel.selfAttendance;
+    final dailySales = viewModel.dailySales;
+    final dailyExpenses = viewModel.dailyExpenses;
     return CustomScrollView(
       slivers: [
         _buildHeader(context, c),
@@ -101,6 +105,9 @@ class ManagementHomeTab extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
+              if (dailySales != null) DailySalesCard(viewModel: dailySales),
+              if (dailyExpenses != null)
+                DailyExpensesCard(viewModel: dailyExpenses),
               _SummaryStatRow(viewModel: viewModel),
               const SizedBox(height: 24),
               SectionHeaderText(text: l10n.manage, color: c),

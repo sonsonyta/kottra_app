@@ -36,15 +36,21 @@ class StoreManagementScreen extends StatefulWidget {
 
 class _StoreManagementScreenState extends State<StoreManagementScreen> {
   late final StoreManagementViewModel _viewModel;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     _viewModel = StoreManagementViewModel(membership: widget.membership);
+    // Sales and expenses don't stream, so reload them when the app comes back.
+    _lifecycle = AppLifecycleListener(
+      onResume: _viewModel.refreshDailyReports,
+    );
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _viewModel.dispose();
     super.dispose();
   }

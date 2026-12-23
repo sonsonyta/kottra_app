@@ -985,4 +985,45 @@ class AppLocalizationsKm extends AppLocalizations {
   String loginResetSent(String email) {
     return 'ប្រសិនបើ $email មានគណនី យើងបានផ្ញើតំណសម្រាប់កំណត់ពាក្យសម្ងាត់ថ្មី។ សូមពិនិត្យប្រអប់ Spam ផងដែរ។';
   }
+
+  @override
+  String get dailySales => 'ការលក់ប្រចាំថ្ងៃ';
+
+  @override
+  String get dailySalesRefresh => 'ផ្ទុកការលក់ឡើងវិញ';
+
+  @override
+  String get dailySalesError => 'មិនអាចផ្ទុកការលក់បានទេ។ សូមព្យាយាមម្តងទៀត។';
+
+  @override
+  String get netSales => 'ការលក់សុទ្ធ';
+
+  @override
+  String get grossSales => 'ការលក់សរុប';
+
+  @override
+  String get salesDiscount => 'បញ្ចុះតម្លៃ';
+
+  @override
+  String get salesBills => 'វិក្កយបត្រ';
+
+  @override
+  String previousDayAmount(String amount) {
+    return 'ថ្ងៃមុន៖ $amount';
+  }
+
+  @override
+  String get dailyExpenses => 'ចំណាយប្រចាំថ្ងៃ';
+
+  @override
+  String get dailyExpensesRefresh => 'ផ្ទុកចំណាយឡើងវិញ';
+
+  @override
+  String get dailyExpensesError => 'មិនអាចផ្ទុកចំណាយបានទេ។ សូមព្យាយាមម្តងទៀត។';
+
+  @override
+  String get totalExpenses => 'ចំណាយសរុប';
+
+  @override
+  String get expensesTheRest => 'ផ្សេងៗទៀត';
 }

@@ -14,6 +14,7 @@ import 'package:kottra_app/theme/app_theme.dart';
 import 'package:kottra_app/theme/theme_controller.dart';
 import 'package:kottra_app/theme/locale_controller.dart';
 import 'package:kottra_app/services/notification_service.dart';
+import 'package:kottra_app/services/store_report_service.dart';
 
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -64,6 +65,9 @@ Future<void> main() async {
     FirebaseFunctions.instance.useFunctionsEmulator(localHostString, 5001);
     FirebaseFunctions.instanceFor(
       region: 'asia-southeast1',
+    ).useFunctionsEmulator(localHostString, 5001);
+    FirebaseFunctions.instanceFor(
+      region: StoreReportService.region,
     ).useFunctionsEmulator(localHostString, 5001);
 
     await FirebaseStorage.instance.useStorageEmulator(localHostString, 9199);

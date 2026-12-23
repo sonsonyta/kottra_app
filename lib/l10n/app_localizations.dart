@@ -1864,6 +1864,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If {email} has an account, a link to set a new password is on its way. Check your spam folder too.'**
   String loginResetSent(String email);
+
+  /// No description provided for @dailySales.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily sales'**
+  String get dailySales;
+
+  /// No description provided for @dailySalesRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh sales'**
+  String get dailySalesRefresh;
+
+  /// No description provided for @dailySalesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load sales. Try again.'**
+  String get dailySalesError;
+
+  /// No description provided for @netSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Net sales'**
+  String get netSales;
+
+  /// No description provided for @grossSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross sales'**
+  String get grossSales;
+
+  /// No description provided for @salesDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get salesDiscount;
+
+  /// No description provided for @salesBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get salesBills;
+
+  /// No description provided for @previousDayAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day: {amount}'**
+  String previousDayAmount(String amount);
+
+  /// No description provided for @dailyExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily expenses'**
+  String get dailyExpenses;
+
+  /// No description provided for @dailyExpensesRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh expenses'**
+  String get dailyExpensesRefresh;
+
+  /// No description provided for @dailyExpensesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load expenses. Try again.'**
+  String get dailyExpensesError;
+
+  /// No description provided for @totalExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Total expenses'**
+  String get totalExpenses;
+
+  /// No description provided for @expensesTheRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else'**
+  String get expensesTheRest;
 }
 
 class _AppLocalizationsDelegate

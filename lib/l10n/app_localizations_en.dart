@@ -992,4 +992,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String loginResetSent(String email) {
     return 'If $email has an account, a link to set a new password is on its way. Check your spam folder too.';
   }
+
+  @override
+  String get dailySales => 'Daily sales';
+
+  @override
+  String get dailySalesRefresh => 'Refresh sales';
+
+  @override
+  String get dailySalesError => 'Couldn\'t load sales. Try again.';
+
+  @override
+  String get netSales => 'Net sales';
+
+  @override
+  String get grossSales => 'Gross sales';
+
+  @override
+  String get salesDiscount => 'Discount';
+
+  @override
+  String get salesBills => 'Bills';
+
+  @override
+  String previousDayAmount(String amount) {
+    return 'Previous day: $amount';
+  }
+
+  @override
+  String get dailyExpenses => 'Daily expenses';
+
+  @override
+  String get dailyExpensesRefresh => 'Refresh expenses';
+
+  @override
+  String get dailyExpensesError => 'Couldn\'t load expenses. Try again.';
+
+  @override
+  String get totalExpenses => 'Total expenses';
+
+  @override
+  String get expensesTheRest => 'Everything else';
 }
