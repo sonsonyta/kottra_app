@@ -1499,6 +1499,18 @@ abstract class AppLocalizations {
   /// **'No early leave requests yet.'**
   String get noEarlyLeaveYet;
 
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @noMatchingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests match this filter.'**
+  String get noMatchingRequests;
+
   /// No description provided for @earlyLeaveDay.
   ///
   /// In en, this message translates to:

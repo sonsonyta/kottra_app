@@ -248,6 +248,8 @@
   "earlyLeaveTab": "ចេញមុន",
   "requestEarlyLeave": "ស្នើសុំចេញមុនម៉ោង",
   "noEarlyLeaveYet": "មិនទាន់មានសំណើសុំចេញមុនម៉ោងទេ។",
+  "filterAll": "ទាំងអស់",
+  "noMatchingRequests": "មិនមានសំណើត្រូវនឹងតម្រងនេះទេ។",
   "earlyLeaveDay": "ជ្រើសរើសថ្ងៃ",
   "earlyLeaveTime": "ជ្រើសរើសម៉ោងដែលអ្នកនឹងចេញ",
   "leaveAtTime": "ចេញម៉ោង {time}",

@@ -9,6 +9,7 @@ import 'package:kottra_app/screens/tabs/tab_helpers.dart';
 import 'package:kottra_app/view_models/profile_view_model.dart';
 import 'package:kottra_app/view_models/salary_advance_view_model.dart';
 import 'package:kottra_app/widgets/brand_app_bar.dart';
+import 'package:kottra_app/widgets/status_filtered_list.dart';
 
 class AdvanceListScreen extends StatefulWidget {
   const AdvanceListScreen({super.key, required this.profileViewModel});
@@ -59,16 +60,14 @@ class _AdvanceListScreenState extends State<AdvanceListScreen> {
               Expanded(
                 child: _advanceViewModel.advances.isEmpty
                     ? Center(child: Text(l10n.noAdvancesRequestedYet))
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        itemCount: _advanceViewModel.advances.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          return _AdvanceCard(
-                            advance: _advanceViewModel.advances[index],
-                          );
-                        },
+                    : StatusFilteredList(
+                        items: _advanceViewModel.advances,
+                        statuses: [
+                          for (final s in AdvanceStatus.values) s.value,
+                        ],
+                        statusOf: (r) => r.status.value,
+                        itemBuilder: (context, advance) =>
+                            _AdvanceCard(advance: advance),
                       ),
               ),
             ],

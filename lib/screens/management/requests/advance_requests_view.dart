@@ -5,6 +5,7 @@ import 'package:kottra_app/models/salary_advance.dart';
 import 'package:kottra_app/screens/management/management_widgets.dart';
 import 'package:kottra_app/screens/tabs/tab_helpers.dart';
 import 'package:kottra_app/view_models/store_management_view_model.dart';
+import 'package:kottra_app/widgets/status_filtered_list.dart';
 
 class AdvanceRequestsView extends StatelessWidget {
   const AdvanceRequestsView({super.key, required this.viewModel});
@@ -24,12 +25,11 @@ class AdvanceRequestsView extends StatelessWidget {
         message: l10n.noAdvanceRequestsYet,
       );
     }
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: viewModel.advances.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, i) {
-        final advance = viewModel.advances[i];
+    return StatusFilteredList(
+      items: viewModel.advances,
+      statuses: [for (final s in AdvanceStatus.values) s.value],
+      statusOf: (r) => r.status.value,
+      itemBuilder: (context, advance) {
         return RequestCard(
           title: advance.employeeName.isNotEmpty
               ? advance.employeeName

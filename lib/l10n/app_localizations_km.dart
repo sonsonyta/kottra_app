@@ -775,6 +775,12 @@ class AppLocalizationsKm extends AppLocalizations {
   String get noEarlyLeaveYet => 'មិនទាន់មានសំណើសុំចេញមុនម៉ោងទេ។';
 
   @override
+  String get filterAll => 'ទាំងអស់';
+
+  @override
+  String get noMatchingRequests => 'មិនមានសំណើត្រូវនឹងតម្រងនេះទេ។';
+
+  @override
   String get earlyLeaveDay => 'ជ្រើសរើសថ្ងៃ';
 
   @override

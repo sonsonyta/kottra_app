@@ -8,6 +8,7 @@ import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/view_models/early_leave_view_model.dart';
 import 'package:kottra_app/view_models/profile_view_model.dart';
 import 'package:kottra_app/widgets/brand_app_bar.dart';
+import 'package:kottra_app/widgets/status_filtered_list.dart';
 
 class EarlyLeaveListScreen extends StatefulWidget {
   const EarlyLeaveListScreen({super.key, required this.profileViewModel});
@@ -49,14 +50,12 @@ class _EarlyLeaveListScreenState extends State<EarlyLeaveListScreen> {
         builder: (context, _) {
           return _viewModel.requests.isEmpty
               ? Center(child: Text(l10n.noEarlyLeaveYet))
-              : ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _viewModel.requests.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    return _RequestCard(request: _viewModel.requests[index]);
-                  },
+              : StatusFilteredList(
+                  items: _viewModel.requests,
+                  statuses: [for (final s in EarlyLeaveStatus.values) s.value],
+                  statusOf: (r) => r.status.value,
+                  itemBuilder: (context, request) =>
+                      _RequestCard(request: request),
                 );
         },
       ),

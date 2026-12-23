@@ -373,6 +373,8 @@
   "earlyLeaveTab": "Early",
   "requestEarlyLeave": "Request Early Leave",
   "noEarlyLeaveYet": "No early leave requests yet.",
+  "filterAll": "All",
+  "noMatchingRequests": "No requests match this filter.",
   "earlyLeaveDay": "Choose the day",
   "earlyLeaveTime": "Choose the time you'll leave",
   "leaveAtTime": "Leave at {time}",

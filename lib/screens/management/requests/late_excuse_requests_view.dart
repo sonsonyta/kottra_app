@@ -4,6 +4,7 @@ import 'package:kottra_app/l10n/app_localizations.dart';
 import 'package:kottra_app/models/late_excuse_request.dart';
 import 'package:kottra_app/screens/management/management_widgets.dart';
 import 'package:kottra_app/view_models/store_management_view_model.dart';
+import 'package:kottra_app/widgets/status_filtered_list.dart';
 
 class LateExcuseRequestsView extends StatelessWidget {
   const LateExcuseRequestsView({super.key, required this.viewModel});
@@ -23,12 +24,11 @@ class LateExcuseRequestsView extends StatelessWidget {
         message: l10n.noLateExcusesYet,
       );
     }
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: viewModel.lateExcuses.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, i) {
-        final req = viewModel.lateExcuses[i];
+    return StatusFilteredList(
+      items: viewModel.lateExcuses,
+      statuses: [for (final s in LateExcuseStatus.values) s.value],
+      statusOf: (r) => r.status.value,
+      itemBuilder: (context, req) {
         final late = req.lateMinutes != null
             ? ' · ${l10n.minutesLate(req.lateMinutes!)}'
             : '';

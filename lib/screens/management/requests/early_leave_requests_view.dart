@@ -4,6 +4,7 @@ import 'package:kottra_app/l10n/app_localizations.dart';
 import 'package:kottra_app/models/early_leave_request.dart';
 import 'package:kottra_app/screens/management/management_widgets.dart';
 import 'package:kottra_app/view_models/store_management_view_model.dart';
+import 'package:kottra_app/widgets/status_filtered_list.dart';
 
 class EarlyLeaveRequestsView extends StatelessWidget {
   const EarlyLeaveRequestsView({super.key, required this.viewModel});
@@ -23,12 +24,11 @@ class EarlyLeaveRequestsView extends StatelessWidget {
         message: l10n.noEarlyLeaveYet,
       );
     }
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: viewModel.earlyLeave.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, i) {
-        final req = viewModel.earlyLeave[i];
+    return StatusFilteredList(
+      items: viewModel.earlyLeave,
+      statuses: [for (final s in EarlyLeaveStatus.values) s.value],
+      statusOf: (r) => r.status.value,
+      itemBuilder: (context, req) {
         return RequestCard(
           title: req.employeeName.isNotEmpty
               ? req.employeeName

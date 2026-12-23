@@ -783,6 +783,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noEarlyLeaveYet => 'No early leave requests yet.';
 
   @override
+  String get filterAll => 'All';
+
+  @override
+  String get noMatchingRequests => 'No requests match this filter.';
+
+  @override
   String get earlyLeaveDay => 'Choose the day';
 
   @override

@@ -8,6 +8,7 @@ import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/view_models/late_excuse_view_model.dart';
 import 'package:kottra_app/view_models/profile_view_model.dart';
 import 'package:kottra_app/widgets/brand_app_bar.dart';
+import 'package:kottra_app/widgets/status_filtered_list.dart';
 
 class LateExcuseListScreen extends StatefulWidget {
   const LateExcuseListScreen({super.key, required this.profileViewModel});
@@ -49,14 +50,12 @@ class _LateExcuseListScreenState extends State<LateExcuseListScreen> {
         builder: (context, _) {
           return _viewModel.requests.isEmpty
               ? Center(child: Text(l10n.noLateExcusesYet))
-              : ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _viewModel.requests.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    return _RequestCard(request: _viewModel.requests[index]);
-                  },
+              : StatusFilteredList(
+                  items: _viewModel.requests,
+                  statuses: [for (final s in LateExcuseStatus.values) s.value],
+                  statusOf: (r) => r.status.value,
+                  itemBuilder: (context, request) =>
+                      _RequestCard(request: request),
                 );
         },
       ),

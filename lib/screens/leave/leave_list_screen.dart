@@ -8,6 +8,7 @@ import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/view_models/leave_view_model.dart';
 import 'package:kottra_app/view_models/profile_view_model.dart';
 import 'package:kottra_app/widgets/brand_app_bar.dart';
+import 'package:kottra_app/widgets/status_filtered_list.dart';
 
 class LeaveListScreen extends StatefulWidget {
   const LeaveListScreen({super.key, required this.profileViewModel});
@@ -51,14 +52,11 @@ class _LeaveListScreenState extends State<LeaveListScreen> {
             return Center(child: Text(l10n.noLeavesRequestedYet));
           }
 
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: _leaveViewModel.leaves.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final leave = _leaveViewModel.leaves[index];
-              return _LeaveCard(leave: leave);
-            },
+          return StatusFilteredList(
+            items: _leaveViewModel.leaves,
+            statuses: [for (final s in LeaveStatus.values) s.value],
+            statusOf: (r) => r.status.value,
+            itemBuilder: (context, leave) => _LeaveCard(leave: leave),
           );
         },
       ),
