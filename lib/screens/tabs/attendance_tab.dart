@@ -5,6 +5,7 @@ import 'package:kottra_app/models/hr_settings.dart';
 import 'package:kottra_app/screens/tabs/shared_widgets.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/view_models/attendance_view_model.dart';
+import 'package:kottra_app/widgets/stat_card.dart';
 import '../../l10n/app_localizations.dart';
 
 class AttendanceTab extends StatefulWidget {
@@ -60,43 +61,38 @@ class _AttendanceTabState extends State<AttendanceTab> {
           ),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
-              Row(
-                children: [
-                  Expanded(
-                    child: _SummaryCard(
+              StatCardGrid(
+                rows: [
+                  [
+                    StatCard(
                       value: '$presentCount',
                       label: AppLocalizations.of(context)!.present,
                       color: c.success,
                       background: c.successLight,
+                      icon: Icons.check_circle_rounded,
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _SummaryCard(
+                    StatCard(
                       value: '$lateCount',
                       label: AppLocalizations.of(context)!.late,
                       color: c.warning,
                       background: c.warningLight,
+                      icon: Icons.access_time_filled_rounded,
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _SummaryCard(
+                    StatCard(
                       value: '$absentCount',
                       label: AppLocalizations.of(context)!.absent,
                       color: c.error,
                       background: c.errorLight,
+                      icon: Icons.cancel_rounded,
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _SummaryCard(
+                    StatCard(
                       value: '$leaveCount',
                       label: AppLocalizations.of(context)!.leave,
                       color: c.primary,
                       background: c.infoLight,
+                      icon: Icons.beach_access_rounded,
                     ),
-                  ),
+                  ],
                 ],
               ),
               if (widget.attendanceViewModel.periodDeductions?.hasDeductions ??
@@ -453,54 +449,6 @@ class _DeductionRow extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
-    required this.value,
-    required this.label,
-    required this.color,
-    required this.background,
-  });
-
-  final String value;
-  final String label;
-  final Color color;
-  final Color background;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = appColors(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      alignment: Alignment.center,
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: c.textSecondary,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

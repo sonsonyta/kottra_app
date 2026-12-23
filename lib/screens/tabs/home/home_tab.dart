@@ -12,6 +12,7 @@ import 'package:kottra_app/view_models/profile_view_model.dart';
 
 import '../../../l10n/app_localizations.dart';
 import 'check_in_card.dart';
+import 'package:kottra_app/widgets/stat_card.dart';
 
 class HomeTab extends StatelessWidget {
   const HomeTab({
@@ -294,47 +295,38 @@ class _TodayStatsRow extends StatelessWidget {
         .where((r) => r.status == AttendanceStatus.leave)
         .length;
 
-    return Row(
-      children: [
-        Expanded(
-          child: _StatChip(
+    return StatCardGrid(
+      rows: [
+        [
+          StatCard(
             value: '$presentCount',
             label: AppLocalizations.of(context)!.present,
             color: c.success,
             background: c.successLight,
-            icon: Icons.check_circle_outline_rounded,
+            icon: Icons.check_circle_rounded,
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _StatChip(
+          StatCard(
             value: '$lateCount',
             label: AppLocalizations.of(context)!.late,
             color: c.warning,
             background: c.warningLight,
-            icon: Icons.access_time_rounded,
+            icon: Icons.access_time_filled_rounded,
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _StatChip(
+          StatCard(
             value: '$absentCount',
             label: AppLocalizations.of(context)!.absent,
             color: c.error,
             background: c.errorLight,
-            icon: Icons.cancel_outlined,
+            icon: Icons.cancel_rounded,
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _StatChip(
+          StatCard(
             value: '$leaveCount',
             label: AppLocalizations.of(context)!.leave,
             color: c.primary,
             background: c.infoLight,
-            icon: Icons.calendar_today_rounded,
+            icon: Icons.beach_access_rounded,
           ),
-        ),
+        ],
       ],
     );
   }
@@ -478,57 +470,6 @@ class _MonthDeductionCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _StatChip extends StatelessWidget {
-  const _StatChip({
-    required this.value,
-    required this.label,
-    required this.color,
-    required this.background,
-    required this.icon,
-  });
-
-  final String value;
-  final String label;
-  final Color color;
-  final Color background;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = appColors(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: color, size: 22),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: c.textSecondary,
-            ),
-          ),
-        ],
       ),
     );
   }
