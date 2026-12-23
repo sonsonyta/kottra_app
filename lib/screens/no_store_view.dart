@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:kottra_app/config/feature_flags.dart';
 import 'package:kottra_app/l10n/app_localizations.dart';
 import 'package:kottra_app/screens/delete_account_screen.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
@@ -121,13 +122,16 @@ class NoStoreView extends StatelessWidget {
                   label: Text(l10n.logout),
                 ),
               ),
-              Center(
-                child: TextButton(
-                  onPressed: () => DeleteAccountScreen.open(context),
-                  style: TextButton.styleFrom(foregroundColor: c.textSecondary),
-                  child: Text(l10n.deleteAccount),
+              if (FeatureFlags.enableAccountDeletion)
+                Center(
+                  child: TextButton(
+                    onPressed: () => DeleteAccountScreen.open(context),
+                    style: TextButton.styleFrom(
+                      foregroundColor: c.textSecondary,
+                    ),
+                    child: Text(l10n.deleteAccount),
+                  ),
                 ),
-              ),
             ],
           ),
         ),

@@ -88,14 +88,16 @@ class ProfileTab extends StatelessWidget {
               const LanguageSettingSection(),
               const SizedBox(height: 24),
               _LogoutButton(onLogout: onLogout),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => DeleteAccountScreen.open(context),
-                style: TextButton.styleFrom(
-                  foregroundColor: appColors(context).textSecondary,
+              if (FeatureFlags.enableAccountDeletion) ...[
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => DeleteAccountScreen.open(context),
+                  style: TextButton.styleFrom(
+                    foregroundColor: appColors(context).textSecondary,
+                  ),
+                  child: Text(AppLocalizations.of(context)!.deleteAccount),
                 ),
-                child: Text(AppLocalizations.of(context)!.deleteAccount),
-              ),
+              ],
             ]),
           ),
         ),

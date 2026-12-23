@@ -85,6 +85,8 @@ void _denyCamera(WidgetTester tester) {
 GoRouter _createRouter({
   required LoginViewModel viewModel,
   QrImageServiceBase? qrImageService,
+  bool showGoogle = true,
+  bool showApple = true,
 }) {
   return GoRouter(
     initialLocation: '/login',
@@ -95,6 +97,8 @@ GoRouter _createRouter({
           return LoginScreen(
             viewModel: viewModel,
             qrImageService: qrImageService,
+            showGoogle: showGoogle,
+            showApple: showApple,
           );
         },
       ),
@@ -112,6 +116,8 @@ Widget _app(
   LoginViewModel viewModel, {
   String language = 'en',
   QrImageServiceBase? qrImageService,
+  bool showGoogle = true,
+  bool showApple = true,
 }) {
   return MaterialApp.router(
     locale: Locale(language),
@@ -120,6 +126,8 @@ Widget _app(
     routerConfig: _createRouter(
       viewModel: viewModel,
       qrImageService: qrImageService,
+      showGoogle: showGoogle,
+      showApple: showApple,
     ),
   );
 }
@@ -399,6 +407,28 @@ void main() {
 
     viewModel.dispose();
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('without Google and Apple, only email login is offered', (
+    WidgetTester tester,
+  ) async {
+    final LoginViewModel viewModel = LoginViewModel(
+      authService: FakeAuthService(),
+    );
+    await tester.pumpWidget(
+      _app(viewModel, showGoogle: false, showApple: false),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Continue with Google'), findsNothing);
+    expect(find.text('Continue with Apple'), findsNothing);
+    expect(find.text('or'), findsNothing);
+    expect(find.text('Log in'), findsOneWidget);
+
+    await tester.tap(find.text('Token'));
+    await tester.pumpAndSettle();
+    expect(find.text('or'), findsOneWidget);
+
+    viewModel.dispose();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('Google is not offered for token login', (
     WidgetTester tester,

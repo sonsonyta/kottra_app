@@ -35,4 +35,16 @@ class FeatureFlags {
   /// is ever requested regardless of the store's `requirePhotoOnAttendance`
   /// setting. When true, the store's setting decides.
   static const bool enableAttendancePhoto = true;
+
+  /// Toggle "Continue with Google" on the login screen. The App Store requires
+  /// [enableAppleLogin] with it.
+  static const bool enableGoogleLogin = false;
+
+  /// Toggle "Continue with Apple" on the login screen (iOS only). Needs the
+  /// Sign in with Apple capability on the App ID.
+  static const bool enableAppleLogin = false;
+
+  /// Toggle "Delete account" across the app. Needs the `deleteMyAccount` Cloud
+  /// Function deployed.
+  static const bool enableAccountDeletion = false;
 }

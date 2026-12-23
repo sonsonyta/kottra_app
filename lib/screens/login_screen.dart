@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kottra_app/config/feature_flags.dart';
 import 'package:kottra_app/l10n/app_localizations.dart';
 import 'package:kottra_app/screens/scan/scan_screen.dart';
 import 'package:kottra_app/screens/tabs/settings_sections.dart';
@@ -23,10 +24,20 @@ const double _cardOverlap = 28;
 const double _compactHeight = 600;
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.viewModel, this.qrImageService});
+  const LoginScreen({
+    super.key,
+    this.viewModel,
+    this.qrImageService,
+    this.showGoogle = FeatureFlags.enableGoogleLogin,
+    this.showApple = FeatureFlags.enableAppleLogin,
+  });
 
   final LoginViewModel? viewModel;
   final QrImageServiceBase? qrImageService;
+  final bool showGoogle;
+
+  /// Only has an effect on iOS.
+  final bool showApple;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -174,6 +185,9 @@ class _LoginScreenState extends State<LoginScreen> {
     final l10n = AppLocalizations.of(context)!;
     final LoginError? error = _viewModel.error;
     final String? resetSentTo = _viewModel.resetSentTo;
+    final bool showGoogle = widget.showGoogle;
+    final bool showApple =
+        widget.showApple && defaultTargetPlatform == TargetPlatform.iOS;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -220,9 +234,11 @@ class _LoginScreenState extends State<LoginScreen> {
           ],
           const SizedBox(height: 16),
           _buildSubmitButton(l10n, c),
-          const SizedBox(height: 12),
-          _buildOrDivider(l10n, c),
-          const SizedBox(height: 12),
+          if (_showTokenLogin || showGoogle || showApple) ...[
+            const SizedBox(height: 12),
+            _buildOrDivider(l10n, c),
+            const SizedBox(height: 12),
+          ],
           // Employees log in with a token; Google and Apple are for store users.
           if (_showTokenLogin)
             _buildAlternativeButton(
@@ -233,16 +249,15 @@ class _LoginScreenState extends State<LoginScreen> {
             )
           else ...[
             // The App Store requires it next to Google.
-            if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-              _buildAppleButton(l10n, c),
-              const SizedBox(height: 12),
-            ],
-            _buildAlternativeButton(
-              c: c,
-              icon: const GoogleLogo(),
-              label: l10n.loginGoogle,
-              onPressed: () => _logIn(_viewModel.loginWithGoogle),
-            ),
+            if (showApple) _buildAppleButton(l10n, c),
+            if (showApple && showGoogle) const SizedBox(height: 12),
+            if (showGoogle)
+              _buildAlternativeButton(
+                c: c,
+                icon: const GoogleLogo(),
+                label: l10n.loginGoogle,
+                onPressed: () => _logIn(_viewModel.loginWithGoogle),
+              ),
           ],
         ],
       ),
