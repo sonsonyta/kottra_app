@@ -7,6 +7,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 bool _dialogOpen = false;
 
+/// Whether the update dialog is showing. Don't open a page over it.
+bool get isUpdateDialogOpen => _dialogOpen;
+
 /// Checks for a new release and, if there is one, shows the update dialog:
 /// "Update available" (Update / Later) or, below `minVersion`, a blocking
 /// "Update required". Safe to call on every app start or resume.

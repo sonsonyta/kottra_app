@@ -7,12 +7,26 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 
 import 'package:kottra_app/models/hr_employee.dart';
 
+/// Screens a tapped notification can open.
+enum NotificationTapTarget { leaves }
+
 class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
 
   final FlutterLocalNotificationsPlugin _notificationsPlugin = FlutterLocalNotificationsPlugin();
   bool _initialized = false;
+
+  /// Set when a notification that leads somewhere is tapped, and cleared by
+  /// the screen that opens it. Held here because a tap can launch the app
+  /// before any screen exists.
+  final ValueNotifier<NotificationTapTarget?> pendingTap = ValueNotifier(null);
+
+  /// Records a tap on a notification of [type]: the push's `data.type`, or the
+  /// payload of a notification shown while the app was open.
+  void handleTap(String? type) {
+    if (type == 'leave') pendingTap.value = NotificationTapTarget.leaves;
+  }
 
   Future<void> initialize() async {
     if (_initialized) return;
@@ -38,7 +52,7 @@ class NotificationService {
     await _notificationsPlugin.initialize(
       settings: initializationSettings,
       onDidReceiveNotificationResponse: (details) {
-        // Handle notification tap if needed
+        handleTap(details.payload);
       },
     );
 
@@ -123,9 +137,30 @@ class NotificationService {
           title: message.notification!.title,
           body: message.notification!.body,
           notificationDetails: notificationDetails,
+          payload: dataType,
         );
       }
     });
+  }
+
+  /// Listens for taps on pushes shown by the system, and picks up the tap that
+  /// launched the app, if any.
+  Future<void> setupTapHandling() async {
+    FirebaseMessaging.onMessageOpenedApp.listen(
+      (message) => handleTap(message.data['type'] as String?),
+    );
+    try {
+      final message = await FirebaseMessaging.instance.getInitialMessage();
+      handleTap(message?.data['type'] as String?);
+
+      final launch = await _notificationsPlugin
+          .getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        handleTap(launch!.notificationResponse?.payload);
+      }
+    } catch (e) {
+      debugPrint('Error reading the launch notification: $e');
+    }
   }
 
   Future<void> cancelAllReminders() async {
@@ -137,6 +172,7 @@ class NotificationService {
   /// Deleting the FCM token invalidates the copy stored on their employee
   /// record; the next sign-in syncs a fresh one.
   Future<void> clearForSignOut() async {
+    pendingTap.value = null;
     try {
       await _notificationsPlugin.cancelAll();
     } catch (e) {
