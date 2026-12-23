@@ -40,8 +40,9 @@ class FeatureFlags {
   /// [enableAppleLogin] with it.
   static const bool enableGoogleLogin = false;
 
-  /// Toggle "Continue with Apple" on the login screen (iOS only). Needs the
-  /// Sign in with Apple capability on the App ID.
+  /// Toggle "Continue with Apple" on the login screen (iOS only). First
+  /// turn on Sign in with Apple for the App ID and add
+  /// `com.apple.developer.applesignin` back to Runner.entitlements.
   static const bool enableAppleLogin = false;
 
   /// Toggle "Delete account" across the app. Needs the `deleteMyAccount` Cloud
