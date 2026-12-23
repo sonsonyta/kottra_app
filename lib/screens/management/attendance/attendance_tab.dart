@@ -97,7 +97,12 @@ class ManagementAttendanceTab extends StatelessWidget {
                     message: l10n.noAttendanceForDay,
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      16,
+                      16,
+                      16 + MediaQuery.paddingOf(context).bottom,
+                    ),
                     itemCount: viewModel.attendance.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, i) =>

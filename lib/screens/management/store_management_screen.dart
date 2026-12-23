@@ -57,6 +57,7 @@ class _StoreManagementScreenState extends State<StoreManagementScreen> {
       builder: (context, _) {
         return Scaffold(
           backgroundColor: c.background,
+          extendBody: true,
           body: IndexedStack(
             index: _viewModel.navIndex,
             children: [

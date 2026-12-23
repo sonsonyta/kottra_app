@@ -21,7 +21,12 @@ class ProfileTab extends StatelessWidget {
       slivers: [
         _buildHeader(context),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 100),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            24,
+            16,
+            24 + MediaQuery.paddingOf(context).bottom,
+          ),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               _ProfileInfoCard(viewModel: viewModel),

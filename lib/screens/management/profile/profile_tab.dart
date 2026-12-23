@@ -86,7 +86,12 @@ class ManagementProfileTab extends StatelessWidget {
       backgroundColor: c.background,
       appBar: managementAppBar(context, l10n.profile),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          16 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           // ── Profile update ──
           Container(

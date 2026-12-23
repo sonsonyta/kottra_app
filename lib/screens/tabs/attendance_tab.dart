@@ -52,7 +52,12 @@ class _AttendanceTabState extends State<AttendanceTab> {
       slivers: [
         _buildHeader(context),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            20,
+            16,
+            24 + MediaQuery.paddingOf(context).bottom,
+          ),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               Row(

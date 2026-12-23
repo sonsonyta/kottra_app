@@ -103,6 +103,9 @@ flutter:
     - assets/logo.png
     - assets/login_header.png
 
+  shaders:
+    - shaders/glass_lens.frag
+
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

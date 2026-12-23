@@ -40,7 +40,12 @@ class HomeTab extends StatelessWidget {
       slivers: [
         _buildAppBar(context),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            20,
+            16,
+            24 + MediaQuery.paddingOf(context).bottom,
+          ),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               CheckInCard(attendanceViewModel: attendanceViewModel),
