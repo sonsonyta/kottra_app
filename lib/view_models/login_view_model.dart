@@ -3,10 +3,26 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:kottra_app/services/auth_service.dart';
 
+/// Why a login failed. The login screen turns each into a translated message.
+enum LoginError {
+  missingCredentials,
+  missingToken,
+  missingEmail,
+  invalidEmail,
+  wrongCredentials,
+  deactivated,
+  tooManyAttempts,
+  network,
+  tokenInvalid,
+  tokenUsed,
+  tokenExpired,
+  unknown,
+}
+
 class LoginViewModel extends ChangeNotifier {
   LoginViewModel({AuthServiceBase? authService})
     : _authService = authService ?? AuthService(),
-      _errorMessage = SignOutNotice.take();
+      _error = SignOutNotice.take() == null ? null : LoginError.deactivated;
 
   final AuthServiceBase _authService;
 
@@ -15,32 +31,77 @@ class LoginViewModel extends ChangeNotifier {
   final TextEditingController tokenController = TextEditingController();
 
   bool _isLoading = false;
-  String? _errorMessage;
+  LoginError? _error;
+  String? _resetSentTo;
 
   bool get isLoading => _isLoading;
-  String? get errorMessage => _errorMessage;
+  LoginError? get error => _error;
 
-  void clearErrorMessage() {
-    if (_errorMessage == null) {
+  /// The address a password reset link was just requested for.
+  String? get resetSentTo => _resetSentTo;
+
+  /// Clears the error or the reset confirmation, whichever is showing.
+  void clearMessage() {
+    if (_error == null && _resetSentTo == null) {
       return;
     }
-    _errorMessage = null;
+    _error = null;
+    _resetSentTo = null;
     notifyListeners();
   }
 
+  /// Fills the token field from copied [text]. The POS can also copy the token
+  /// inside a message ("Employee: … Token: … Expires: …"); only the token is
+  /// kept.
+  void pasteToken(String text) {
+    final Match? labelled = RegExp(
+      r'^\s*Token:\s*(\S+)',
+      multiLine: true,
+    ).firstMatch(text);
+    final String token = labelled?.group(1) ?? text.trim();
+    if (token.isEmpty) {
+      return;
+    }
+    tokenController.value = TextEditingValue(
+      text: token,
+      selection: TextSelection.collapsed(offset: token.length),
+    );
+    clearMessage();
+  }
+
   Future<bool> loginWithEmailPassword() async {
+    final String email = emailController.text.trim();
+    final String password = passwordController.text;
+    if (email.isEmpty || password.isEmpty) {
+      return _fail(LoginError.missingCredentials);
+    }
+
     return _runAuthAction(() async {
-      final String email = emailController.text.trim();
-      final String password = passwordController.text;
-
-      if (email.isEmpty || password.isEmpty) {
-        throw Exception('Please enter both email and password.');
-      }
-
       await _authService.signInWithEmailPassword(
         email: email,
         password: password,
       );
+    });
+  }
+
+  /// Emails a link for setting a new password to the address in the email field.
+  Future<void> sendPasswordReset() async {
+    final String email = emailController.text.trim();
+    if (email.isEmpty) {
+      _fail(LoginError.missingEmail);
+      return;
+    }
+
+    await _runAuthAction(() async {
+      try {
+        await _authService.sendPasswordResetEmail(email);
+      } on FirebaseAuthException catch (error) {
+        // Don't reveal whether an address has an account.
+        if (error.code != 'user-not-found') {
+          rethrow;
+        }
+      }
+      _resetSentTo = email;
     });
   }
 
@@ -51,26 +112,39 @@ class LoginViewModel extends ChangeNotifier {
   }
 
   Future<bool> loginWithToken() async {
-    return _runAuthAction(() async {
-      final String token = tokenController.text.trim();
-      if (token.isEmpty) {
-        throw Exception('Please enter a login token.');
-      }
+    final String token = tokenController.text.trim();
+    if (token.isEmpty) {
+      return _fail(LoginError.missingToken);
+    }
 
+    return _runAuthAction(() async {
       await _authService.signInWithEmployeeToken(token);
     });
   }
 
+  bool _fail(LoginError error) {
+    _error = error;
+    _resetSentTo = null;
+    notifyListeners();
+    return false;
+  }
+
   Future<bool> _runAuthAction(Future<void> Function() action) async {
+    // The keyboard can submit again while a login is running.
+    if (_isLoading) {
+      return false;
+    }
     _isLoading = true;
-    _errorMessage = null;
+    _error = null;
+    _resetSentTo = null;
     notifyListeners();
 
     try {
       await action();
       return true;
     } on Exception catch (error) {
-      _errorMessage = _formatError(error);
+      debugPrint('Login failed: $error');
+      _error = _errorFor(error);
       return false;
     } finally {
       _isLoading = false;
@@ -78,19 +152,52 @@ class LoginViewModel extends ChangeNotifier {
     }
   }
 
-  String _formatError(Exception error) {
+  LoginError _errorFor(Exception error) {
     if (error is FirebaseAuthException) {
-      return error.message ?? 'Firebase authentication failed.';
+      return switch (error.code) {
+        'invalid-email' => LoginError.invalidEmail,
+        'wrong-password' ||
+        'user-not-found' ||
+        'invalid-credential' ||
+        'INVALID_LOGIN_CREDENTIALS' => LoginError.wrongCredentials,
+        'user-disabled' => LoginError.deactivated,
+        'too-many-requests' => LoginError.tooManyAttempts,
+        'network-request-failed' => LoginError.network,
+        _ => LoginError.unknown,
+      };
     }
     if (error is FirebaseFunctionsException) {
-      // consumeEmployeeLoginToken refuses employees who are no longer Active.
-      if (error.code == 'failed-precondition' &&
-          error.message == 'Employee is not active.') {
-        return deactivatedAccountMessage;
-      }
-      return error.message ?? 'Cloud Function call failed.';
+      return _tokenErrorFor(error);
     }
-    return error.toString().replaceFirst('Exception: ', '');
+    return LoginError.unknown;
+  }
+
+  /// Maps the errors thrown by the `consumeEmployeeLoginToken` function.
+  LoginError _tokenErrorFor(FirebaseFunctionsException error) {
+    switch (error.code) {
+      case 'invalid-argument':
+      case 'not-found':
+        return LoginError.tokenInvalid;
+      case 'failed-precondition':
+        // One code for three cases, so the message tells them apart.
+        return switch (error.message) {
+          'Employee is not active.' => LoginError.deactivated,
+          'Employee login token has already been used.' => LoginError.tokenUsed,
+          _ => LoginError.tokenExpired,
+        };
+      case 'deadline-exceeded':
+        // Also the code for a request that timed out on the phone.
+        return error.message == 'Employee login token has expired.'
+            ? LoginError.tokenExpired
+            : LoginError.network;
+      case 'unavailable':
+      // iOS reports a failed connection as 'unknown'; errors on the server
+      // arrive as 'internal'.
+      case 'unknown':
+        return LoginError.network;
+      default:
+        return LoginError.unknown;
+    }
   }
 
   @override

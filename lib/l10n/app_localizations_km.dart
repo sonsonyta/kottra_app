@@ -836,4 +836,91 @@ class AppLocalizationsKm extends AppLocalizations {
   String staffCheckedInSummary(int checkedIn, int total) {
     return 'បុគ្គលិក $checkedIn នាក់ ក្នុងចំណោម $total នាក់ បានកត់វត្តមានចូល';
   }
+
+  @override
+  String get loginWelcome => 'សូមស្វាគមន៍';
+
+  @override
+  String get loginEmail => 'អ៊ីមែល';
+
+  @override
+  String get loginPassword => 'ពាក្យសម្ងាត់';
+
+  @override
+  String get loginToken => 'Token';
+
+  @override
+  String get loginTokenHint => 'Token ចូលប្រើរបស់បុគ្គលិក';
+
+  @override
+  String get loginTokenHelp =>
+      'សុំ Token ពីអ្នកគ្រប់គ្រងរបស់អ្នក។ Token មួយប្រើបានតែម្តង។';
+
+  @override
+  String get loginPaste => 'បិទភ្ជាប់';
+
+  @override
+  String get loginButton => 'ចូលប្រើ';
+
+  @override
+  String get loginErrorMissingCredentials => 'សូមបញ្ចូលអ៊ីមែល និងពាក្យសម្ងាត់។';
+
+  @override
+  String get loginErrorMissingToken => 'សូមបញ្ចូល Token ចូលប្រើ។';
+
+  @override
+  String get loginErrorInvalidEmail =>
+      'អ៊ីមែលនេះមិនត្រឹមត្រូវទេ។ សូមពិនិត្យ រួចព្យាយាមម្តងទៀត។';
+
+  @override
+  String get loginErrorWrongCredentials =>
+      'អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។ សូមព្យាយាមម្តងទៀត។';
+
+  @override
+  String get loginErrorDeactivated =>
+      'គណនីរបស់អ្នកលែងដំណើរការហើយ។ សូមទាក់ទងអ្នកគ្រប់គ្រងរបស់អ្នក។';
+
+  @override
+  String get loginErrorTooManyAttempts =>
+      'អ្នកបានព្យាយាមច្រើនដងពេក។ សូមរង់ចាំពីរបីនាទី រួចព្យាយាមម្តងទៀត។';
+
+  @override
+  String get loginErrorNetwork =>
+      'មិនអាចភ្ជាប់បានទេ។ សូមពិនិត្យអ៊ីនធឺណិត រួចព្យាយាមម្តងទៀត។';
+
+  @override
+  String get loginErrorTokenInvalid =>
+      'Token នេះមិនត្រឹមត្រូវទេ។ សូមចម្លងវាម្តងទៀត ឬសុំ Token ថ្មីពីអ្នកគ្រប់គ្រង។';
+
+  @override
+  String get loginErrorTokenUsed =>
+      'Token នេះត្រូវបានប្រើរួចហើយ។ សូមសុំ Token ថ្មីពីអ្នកគ្រប់គ្រង។';
+
+  @override
+  String get loginErrorTokenExpired =>
+      'Token នេះផុតកំណត់ហើយ។ សូមសុំ Token ថ្មីពីអ្នកគ្រប់គ្រង។';
+
+  @override
+  String get loginErrorUnknown => 'មិនអាចចូលប្រើបានទេ។ សូមព្យាយាមម្តងទៀត។';
+
+  @override
+  String get loginForgotPassword => 'ភ្លេចពាក្យសម្ងាត់?';
+
+  @override
+  String get loginShowPassword => 'បង្ហាញពាក្យសម្ងាត់';
+
+  @override
+  String get loginHidePassword => 'លាក់ពាក្យសម្ងាត់';
+
+  @override
+  String get loginInProgress => 'សូមរង់ចាំ';
+
+  @override
+  String get loginErrorMissingEmail =>
+      'សូមបញ្ចូលអ៊ីមែលរបស់អ្នកជាមុនសិន ដើម្បីទទួលតំណកំណត់ពាក្យសម្ងាត់ថ្មី។';
+
+  @override
+  String loginResetSent(String email) {
+    return 'ប្រសិនបើ $email មានគណនី យើងបានផ្ញើតំណសម្រាប់កំណត់ពាក្យសម្ងាត់ថ្មី។ សូមពិនិត្យប្រអប់ Spam ផងដែរ។';
+  }
 }

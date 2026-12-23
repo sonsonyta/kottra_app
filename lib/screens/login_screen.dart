@@ -1,10 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kottra_app/l10n/app_localizations.dart';
+import 'package:kottra_app/screens/tabs/settings_sections.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
+import 'package:kottra_app/theme/locale_controller.dart';
 import 'package:kottra_app/view_models/login_view_model.dart';
 
-const BorderRadius _loginFieldRadius = BorderRadius.all(Radius.circular(20));
-const BorderRadius _loginButtonRadius = BorderRadius.all(Radius.circular(999));
+const BorderRadius _fieldRadius = BorderRadius.all(Radius.circular(12));
+const Duration _resizeDuration = Duration(milliseconds: 200);
+
+/// How far the form card overlaps the header.
+const double _cardOverlap = 28;
+
+/// Below this body height (keyboard open, landscape, very small phone) the
+/// header shrinks so the form stays on screen.
+const double _compactHeight = 600;
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.viewModel});
@@ -18,20 +29,9 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   late final LoginViewModel _viewModel;
   late final bool _ownsViewModel;
+  final FocusNode _passwordFocus = FocusNode();
   bool _obscurePassword = true;
   bool _showTokenLogin = false;
-
-  void _toggleLoginMethod(bool showTokenLogin) {
-    if (_showTokenLogin == showTokenLogin || _viewModel.isLoading) {
-      return;
-    }
-
-    FocusScope.of(context).unfocus();
-    _viewModel.clearErrorMessage();
-    setState(() {
-      _showTokenLogin = showTokenLogin;
-    });
-  }
 
   @override
   void initState() {
@@ -42,396 +42,243 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
+    _passwordFocus.dispose();
     if (_ownsViewModel) {
       _viewModel.dispose();
     }
     super.dispose();
   }
 
-  Future<void> _handleLogin(Future<bool> Function() loginAction) async {
+  void _toggleLoginMethod(bool showTokenLogin) {
+    if (_showTokenLogin == showTokenLogin || _viewModel.isLoading) {
+      return;
+    }
+
     FocusScope.of(context).unfocus();
-    final bool isSuccess = await loginAction();
+    _viewModel.clearMessage();
+    setState(() {
+      _showTokenLogin = showTokenLogin;
+    });
+  }
+
+  Future<void> _submit() async {
+    FocusScope.of(context).unfocus();
+    final bool isSuccess = _showTokenLogin
+        ? await _viewModel.loginWithToken()
+        : await _viewModel.loginWithEmailPassword();
     if (!mounted || !isSuccess) {
       return;
     }
+    // Lets the phone offer to save the email and password.
+    TextInput.finishAutofillContext();
     context.go('/main');
+  }
+
+  void _forgotPassword() {
+    FocusScope.of(context).unfocus();
+    _viewModel.sendPasswordReset();
+  }
+
+  Future<void> _pasteToken() async {
+    final ClipboardData? data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (!mounted) {
+      return;
+    }
+    _viewModel.pasteToken(data?.text ?? '');
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final c = appColors(context);
 
-    return Scaffold(
-      backgroundColor: c.background,
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, child) {
-          return Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [c.infoLight, c.background],
-              ),
-            ),
-            child: SafeArea(
-              top: false,
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: SingleChildScrollView(
-                  child: Column(
+    // Only the status bar: the header behind it is blue in both themes.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: c.background,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final bool compact = constraints.maxHeight < _compactHeight;
+            return SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: Column(
+                children: [
+                  Stack(
                     children: [
-                      _buildHeader(context),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.fromLTRB(22, 0, 22, 28),
-                        decoration: BoxDecoration(
-                          color: c.surfaceMuted,
-                          boxShadow: [
-                            BoxShadow(
-                              color: c.shadow,
-                              blurRadius: 32,
-                              offset: const Offset(0, 18),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const SizedBox(height: 4),
-                            _buildLoginMethodToggle(theme, c),
-                            const SizedBox(height: 18),
-                            ClipRect(
-                              child: AnimatedSize(
-                                duration: const Duration(milliseconds: 360),
-                                curve: Curves.easeInOutCubic,
-                                alignment: Alignment.topCenter,
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 420),
-                                  reverseDuration: const Duration(
-                                    milliseconds: 280,
-                                  ),
-                                  switchInCurve: Curves.easeOutCubic,
-                                  switchOutCurve: Curves.easeInCubic,
-                                  layoutBuilder:
-                                      (currentChild, previousChildren) {
-                                        return Stack(
-                                          alignment: Alignment.topCenter,
-                                          children: [
-                                            ...previousChildren,
-                                            if (currentChild != null) ...[
-                                              currentChild,
-                                            ],
-                                          ],
-                                        );
-                                      },
-                                  transitionBuilder: (child, animation) {
-                                    final bool isTokenChild =
-                                        (child.key as ValueKey<String>).value ==
-                                        'token-login';
-                                    final bool isEnteringSelectedChild =
-                                        isTokenChild == _showTokenLogin;
-                                    final Offset beginOffset =
-                                        isEnteringSelectedChild
-                                        ? const Offset(0.08, 0)
-                                        : const Offset(-0.08, 0);
-                                    final Offset endOffset =
-                                        isEnteringSelectedChild
-                                        ? const Offset(-0.08, 0)
-                                        : const Offset(0.08, 0);
-
-                                    final Animation<Offset> slideAnimation =
-                                        Tween<Offset>(
-                                          begin: beginOffset,
-                                          end: Offset.zero,
-                                        ).animate(
-                                          CurvedAnimation(
-                                            parent: animation,
-                                            curve: Curves.easeOutCubic,
-                                          ),
-                                        );
-
-                                    final Animation<Offset>
-                                    reverseSlideAnimation =
-                                        Tween<Offset>(
-                                          begin: Offset.zero,
-                                          end: endOffset,
-                                        ).animate(
-                                          CurvedAnimation(
-                                            parent: animation,
-                                            curve: Curves.easeInCubic,
-                                          ),
-                                        );
-
-                                    return AnimatedBuilder(
-                                      animation: animation,
-                                      child: child,
-                                      builder: (context, animatedChild) {
-                                        final bool isActive =
-                                            isTokenChild == _showTokenLogin;
-                                        final Animation<Offset>
-                                        positionAnimation = isActive
-                                            ? slideAnimation
-                                            : reverseSlideAnimation;
-
-                                        return FadeTransition(
-                                          opacity: animation,
-                                          child: SlideTransition(
-                                            position: positionAnimation,
-                                            child: Transform.scale(
-                                              scale: Tween<double>(
-                                                begin: 0.985,
-                                                end: 1,
-                                              ).evaluate(animation),
-                                              alignment: Alignment.topCenter,
-                                              child: animatedChild,
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    );
-                                  },
-                                  child: _showTokenLogin
-                                      ? _buildTokenLoginFields(c)
-                                      : _buildEmailLoginFields(c),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: _loginButtonRadius,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: c.shadowStrong,
-                                    blurRadius: 18,
-                                    offset: const Offset(0, 10),
-                                  ),
-                                ],
-                              ),
-                              child: ElevatedButton(
-                                onPressed: _viewModel.isLoading
-                                    ? null
-                                    : () => _handleLogin(
-                                        _showTokenLogin
-                                            ? _viewModel.loginWithToken
-                                            : _viewModel.loginWithEmailPassword,
-                                      ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: c.primary,
-                                  foregroundColor: Colors.white,
-                                  disabledBackgroundColor:
-                                      c.primary.withValues(alpha: 0.65),
-                                  elevation: 0,
-                                  minimumSize: const Size.fromHeight(54),
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius: _loginButtonRadius,
-                                  ),
-                                  textStyle: theme.textTheme.titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w800),
-                                ),
-                                child: _viewModel.isLoading
-                                    ? const SizedBox(
-                                        height: 22,
-                                        width: 22,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2.4,
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                                Colors.white,
-                                              ),
-                                        ),
-                                      )
-                                    : Text(
-                                        _showTokenLogin
-                                            ? 'Login with Token'
-                                            : 'Login',
-                                      ),
-                              ),
-                            ),
-
-                            if (_viewModel.errorMessage != null) ...[
-                              const SizedBox(height: 18),
-                              Text(
-                                _viewModel.errorMessage!,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.error,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-
-                          ],
-                        ),
+                      _LoginHeader(compact: compact),
+                      const PositionedDirectional(
+                        top: 0,
+                        end: 0,
+                        child: SafeArea(child: _LanguageButton()),
                       ),
                     ],
                   ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return ClipRRect(
-      borderRadius: const BorderRadius.only(
-        bottomLeft: Radius.circular(42),
-        bottomRight: Radius.circular(42),
-      ),
-      child: Image.asset(
-        'assets/login_header.png',
-        width: double.infinity,
-        fit: BoxFit.fitWidth,
-      ),
-    );
-  }
-
-  Widget _buildLoginMethodToggle(ThemeData theme, AppColors c) {
-    return Container(
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: c.surface.withValues(alpha: 0.9),
-        borderRadius: const BorderRadius.all(Radius.circular(24)),
-        border: Border.all(color: c.fieldBorder),
-        boxShadow: [
-          BoxShadow(
-            color: c.shadow,
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _buildLoginMethodOption(
-              label: 'Email',
-              icon: Icons.mail_outline,
-              isSelected: !_showTokenLogin,
-              onTap: () => _toggleLoginMethod(false),
-              theme: theme,
-              c: c,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _buildLoginMethodOption(
-              label: 'Token',
-              icon: Icons.badge_outlined,
-              isSelected: _showTokenLogin,
-              onTap: () => _toggleLoginMethod(true),
-              theme: theme,
-              c: c,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLoginMethodOption({
-    required String label,
-    required IconData icon,
-    required bool isSelected,
-    required VoidCallback onTap,
-    required ThemeData theme,
-    required AppColors c,
-  }) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 260),
-      curve: Curves.easeOutCubic,
-      decoration: BoxDecoration(
-        borderRadius: const BorderRadius.all(Radius.circular(20)),
-        gradient: isSelected
-            ? LinearGradient(
-                colors: [c.primary, c.primaryDark],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              )
-            : null,
-        color: isSelected ? null : Colors.transparent,
-        boxShadow: isSelected
-            ? [
-                BoxShadow(
-                  color: c.shadowStrong,
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ]
-            : null,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: const BorderRadius.all(Radius.circular(20)),
-          onTap: _viewModel.isLoading ? null : onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-            child: AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              style: theme.textTheme.titleSmall!.copyWith(
-                color: isSelected ? Colors.white : c.textPrimary,
-                fontWeight: FontWeight.w800,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AnimatedScale(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutBack,
-                    scale: isSelected ? 1 : 0.94,
-                    child: Icon(
-                      icon,
-                      size: 18,
-                      color: isSelected ? Colors.white : c.textSecondary,
+                  Transform.translate(
+                    offset: const Offset(0, -_cardOverlap),
+                    child: SafeArea(
+                      top: false,
+                      minimum: const EdgeInsets.symmetric(horizontal: 16),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: ListenableBuilder(
+                          listenable: _viewModel,
+                          builder: (context, _) => _buildCard(context, c),
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Text(label),
                 ],
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildEmailLoginFields(AppColors c) {
-    return Column(
-      key: const ValueKey('email-login'),
+  Widget _buildCard(BuildContext context, AppColors c) {
+    final l10n = AppLocalizations.of(context)!;
+    final LoginError? error = _viewModel.error;
+    final String? resetSentTo = _viewModel.resetSentTo;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: c.shadowSubtle,
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildMethodToggle(l10n, c),
+          const SizedBox(height: 16),
+          AnimatedSize(
+            duration: _resizeDuration,
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: _showTokenLogin
+                ? _buildTokenFields(l10n, c)
+                : _buildEmailFields(l10n, c),
+          ),
+          if (error != null) ...[
+            const SizedBox(height: 12),
+            _LoginMessageBox(
+              message: _errorText(l10n, error),
+              icon: Icons.error_outline_rounded,
+              color: c.error,
+              background: c.errorLight,
+            ),
+          ] else if (resetSentTo != null) ...[
+            const SizedBox(height: 12),
+            _LoginMessageBox(
+              message: l10n.loginResetSent(resetSentTo),
+              icon: Icons.mark_email_read_outlined,
+              color: c.success,
+              background: c.successLight,
+            ),
+          ],
+          const SizedBox(height: 16),
+          _buildSubmitButton(l10n, c),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMethodToggle(AppLocalizations l10n, AppColors c) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: c.surfaceMuted,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _buildMethodOption(
+              icon: Icons.mail_outline,
+              label: l10n.loginEmail,
+              isSelected: !_showTokenLogin,
+              onTap: () => _toggleLoginMethod(false),
+            ),
+          ),
+          Expanded(
+            child: _buildMethodOption(
+              icon: Icons.badge_outlined,
+              label: l10n.loginToken,
+              isSelected: _showTokenLogin,
+              onTap: () => _toggleLoginMethod(true),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// A tab that screen readers announce as a button, selected or not.
+  Widget _buildMethodOption({
+    required IconData icon,
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        inMutuallyExclusiveGroup: true,
+        child: SegmentedOption(
+          icon: icon,
+          label: label,
+          isSelected: isSelected,
+          onTap: onTap,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmailFields(AppLocalizations l10n, AppColors c) {
+    final Widget fields = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildField(
           c: c,
           controller: _viewModel.emailController,
-          hintText: 'Email',
-          enabled: !_viewModel.isLoading,
+          hintText: l10n.loginEmail,
+          prefixIcon: Icons.mail_outline,
           keyboardType: TextInputType.emailAddress,
-          prefixIcon: Icons.email_outlined,
+          autofillHints: const [AutofillHints.username, AutofillHints.email],
+          textInputAction: TextInputAction.next,
+          onSubmitted: _passwordFocus.requestFocus,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         _buildField(
           c: c,
           controller: _viewModel.passwordController,
-          hintText: 'Password',
-          enabled: !_viewModel.isLoading,
-          obscureText: _obscurePassword,
+          focusNode: _passwordFocus,
+          hintText: l10n.loginPassword,
           prefixIcon: Icons.lock_outline,
+          obscureText: _obscurePassword,
+          autofillHints: const [AutofillHints.password],
+          textInputAction: TextInputAction.go,
+          onSubmitted: _submit,
           suffix: IconButton(
+            tooltip: _obscurePassword
+                ? l10n.loginShowPassword
+                : l10n.loginHidePassword,
             onPressed: _viewModel.isLoading
                 ? null
-                : () {
-                    setState(() {
-                      _obscurePassword = !_obscurePassword;
-                    });
-                  },
+                : () => setState(() => _obscurePassword = !_obscurePassword),
             icon: Icon(
               _obscurePassword
                   ? Icons.visibility_outlined
@@ -440,11 +287,25 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(
+            onPressed: _viewModel.isLoading ? null : _forgotPassword,
+            child: Text(l10n.loginForgotPassword),
+          ),
+        ),
       ],
+    );
+
+    return AutofillGroup(
+      key: const ValueKey('email-login'),
+      // Only a successful login should offer to save the password.
+      onDisposeAction: AutofillContextAction.cancel,
+      child: fields,
     );
   }
 
-  Widget _buildTokenLoginFields(AppColors c) {
+  Widget _buildTokenFields(AppLocalizations l10n, AppColors c) {
     return Column(
       key: const ValueKey('token-login'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -452,9 +313,21 @@ class _LoginScreenState extends State<LoginScreen> {
         _buildField(
           c: c,
           controller: _viewModel.tokenController,
-          hintText: 'Employee login token',
-          enabled: !_viewModel.isLoading,
+          hintText: l10n.loginTokenHint,
           prefixIcon: Icons.badge_outlined,
+          // Tokens are random characters, so any correction breaks them.
+          autocorrect: false,
+          textInputAction: TextInputAction.go,
+          onSubmitted: _submit,
+          suffix: TextButton(
+            onPressed: _viewModel.isLoading ? null : _pasteToken,
+            child: Text(l10n.loginPaste),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.loginTokenHelp,
+          style: TextStyle(fontSize: 12, color: c.textSecondary),
         ),
       ],
     );
@@ -464,57 +337,232 @@ class _LoginScreenState extends State<LoginScreen> {
     required AppColors c,
     required TextEditingController controller,
     required String hintText,
-    required bool enabled,
     required IconData prefixIcon,
+    required TextInputAction textInputAction,
+    required VoidCallback onSubmitted,
+    FocusNode? focusNode,
     TextInputType? keyboardType,
+    Iterable<String>? autofillHints,
     bool obscureText = false,
+    bool autocorrect = true,
     Widget? suffix,
   }) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: _loginFieldRadius,
-        boxShadow: [
-          BoxShadow(
-            color: c.shadow,
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: _fieldRadius,
+          borderSide: BorderSide(color: color, width: width),
+        );
+
+    return TextField(
+      controller: controller,
+      focusNode: focusNode,
+      enabled: !_viewModel.isLoading,
+      keyboardType: keyboardType,
+      autofillHints: autofillHints,
+      textInputAction: textInputAction,
+      obscureText: obscureText,
+      autocorrect: autocorrect,
+      enableSuggestions: autocorrect,
+      onChanged: (_) => _viewModel.clearMessage(),
+      // Replaces the default, which would close the keyboard between fields.
+      onEditingComplete: onSubmitted,
+      style: TextStyle(color: c.textPrimary),
+      decoration: InputDecoration(
+        hintText: hintText,
+        hintStyle: TextStyle(color: c.textSecondary),
+        filled: true,
+        fillColor: c.fieldFill,
+        prefixIcon: Icon(prefixIcon, color: c.primary, size: 20),
+        suffixIcon: suffix,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
+        enabledBorder: border(c.fieldBorder),
+        focusedBorder: border(c.primary, 1.5),
+        disabledBorder: border(c.fieldBorder.withValues(alpha: 0.7)),
       ),
-      child: TextField(
-        controller: controller,
-        enabled: enabled,
-        keyboardType: keyboardType,
-        obscureText: obscureText,
-        style: TextStyle(color: c.textPrimary),
-        decoration: InputDecoration(
-          hintText: hintText,
-          hintStyle: TextStyle(
-            color: c.textSecondary,
-            fontWeight: FontWeight.w500,
+    );
+  }
+
+  Widget _buildSubmitButton(AppLocalizations l10n, AppColors c) {
+    return ElevatedButton(
+      onPressed: _viewModel.isLoading ? null : _submit,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: kBrandPrimary,
+        foregroundColor: Colors.white,
+        disabledBackgroundColor: kBrandPrimary.withValues(alpha: 0.65),
+        elevation: 0,
+        minimumSize: const Size.fromHeight(52),
+        shape: const StadiumBorder(),
+        textStyle: Theme.of(
+          context,
+        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+      ),
+      child: _viewModel.isLoading
+          ? SizedBox(
+              height: 22,
+              width: 22,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.4,
+                color: Colors.white,
+                semanticsLabel: l10n.loginInProgress,
+              ),
+            )
+          : Text(l10n.loginButton),
+    );
+  }
+
+  String _errorText(AppLocalizations l10n, LoginError error) {
+    return switch (error) {
+      LoginError.missingCredentials => l10n.loginErrorMissingCredentials,
+      LoginError.missingToken => l10n.loginErrorMissingToken,
+      LoginError.missingEmail => l10n.loginErrorMissingEmail,
+      LoginError.invalidEmail => l10n.loginErrorInvalidEmail,
+      LoginError.wrongCredentials => l10n.loginErrorWrongCredentials,
+      LoginError.deactivated => l10n.loginErrorDeactivated,
+      LoginError.tooManyAttempts => l10n.loginErrorTooManyAttempts,
+      LoginError.network => l10n.loginErrorNetwork,
+      LoginError.tokenInvalid => l10n.loginErrorTokenInvalid,
+      LoginError.tokenUsed => l10n.loginErrorTokenUsed,
+      LoginError.tokenExpired => l10n.loginErrorTokenExpired,
+      LoginError.unknown => l10n.loginErrorUnknown,
+    };
+  }
+}
+
+/// Brand header: the logo mark and a welcome line on the app's blue gradient.
+/// [compact] keeps only a small mark.
+class _LoginHeader extends StatelessWidget {
+  const _LoginHeader({required this.compact});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = appColors(context);
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [c.primaryDark, c.primary],
+        ),
+      ),
+      padding: EdgeInsets.only(
+        top: MediaQuery.paddingOf(context).top,
+        bottom: _cardOverlap,
+      ),
+      child: AnimatedSize(
+        duration: _resizeDuration,
+        curve: Curves.easeOutCubic,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: compact ? 8 : 24),
+          child: Column(
+            children: [
+              _LogoMark(height: compact ? 40 : 88),
+              if (!compact) ...[
+                const SizedBox(height: 16),
+                Text(
+                  AppLocalizations.of(context)!.loginWelcome,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ],
           ),
-          filled: true,
-          fillColor: c.fieldFill,
-          prefixIcon: Icon(prefixIcon, color: c.primary),
-          suffixIcon: suffix,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 18,
-            vertical: 18,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: _loginFieldRadius,
-            borderSide: BorderSide(color: c.fieldBorder),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: _loginFieldRadius,
-            borderSide: BorderSide(color: c.primary, width: 1.5),
-          ),
-          disabledBorder: OutlineInputBorder(
-            borderRadius: _loginFieldRadius,
-            borderSide: BorderSide(
-              color: c.fieldBorder.withValues(alpha: 0.7),
+        ),
+      ),
+    );
+  }
+}
+
+/// The white logo mark, [height] tall. The launcher icon asset has wide empty
+/// margins, which are cropped off here.
+class _LogoMark extends StatelessWidget {
+  const _LogoMark({required this.height});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRect(
+      child: Align(
+        widthFactor: 0.5,
+        heightFactor: 0.6,
+        child: Image.asset(
+          'assets/icon_android_foreground.png',
+          height: height / 0.6,
+          width: height / 0.6,
+          excludeFromSemantics: true,
+        ),
+      ),
+    );
+  }
+}
+
+/// Switches between Khmer and English. Shows the language it switches to, in
+/// that language, so it can be found without reading the current one.
+class _LanguageButton extends StatelessWidget {
+  const _LanguageButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isKhmer = Localizations.localeOf(context).languageCode == 'km';
+    return TextButton.icon(
+      onPressed: () =>
+          LocaleController.instance.setLocale(Locale(isKhmer ? 'en' : 'km')),
+      style: TextButton.styleFrom(foregroundColor: Colors.white),
+      icon: const Icon(Icons.language_outlined, size: 18),
+      label: Text(isKhmer ? 'English' : 'ភាសាខ្មែរ'),
+    );
+  }
+}
+
+class _LoginMessageBox extends StatelessWidget {
+  const _LoginMessageBox({
+    required this.message,
+    required this.icon,
+    required this.color,
+    required this.background,
+  });
+
+  final String message;
+  final IconData icon;
+  final Color color;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = appColors(context);
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: _fieldRadius,
+        ),
+        child: Row(
+          spacing: 10,
+          children: [
+            Icon(icon, color: color, size: 20),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: c.textPrimary,
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

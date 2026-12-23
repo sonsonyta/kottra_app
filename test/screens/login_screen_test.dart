@@ -1,9 +1,14 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kottra_app/l10n/app_localizations.dart';
 import 'package:kottra_app/screens/login_screen.dart';
 import 'package:kottra_app/services/auth_service.dart';
+import 'package:kottra_app/theme/locale_controller.dart';
 import 'package:kottra_app/view_models/login_view_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class FakeAuthService implements AuthServiceBase {
   FakeAuthService({
@@ -35,6 +40,9 @@ class FakeAuthService implements AuthServiceBase {
       onTokenSignIn?.call(loginToken);
 
   @override
+  Future<void> sendPasswordResetEmail(String email) async {}
+
+  @override
   Future<void> signOut() async {}
 }
 
@@ -58,20 +66,28 @@ GoRouter _createRouter({required LoginViewModel viewModel}) {
   );
 }
 
+Widget _app(LoginViewModel viewModel, {String language = 'en'}) {
+  return MaterialApp.router(
+    locale: Locale(language),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    routerConfig: _createRouter(viewModel: viewModel),
+  );
+}
+
 void main() {
   testWidgets('navigates to home after email login succeeds', (
     WidgetTester tester,
   ) async {
     final FakeAuthService authService = FakeAuthService();
     final LoginViewModel viewModel = LoginViewModel(authService: authService);
-    final GoRouter router = _createRouter(viewModel: viewModel);
 
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(_app(viewModel));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).at(0), 'user@example.com');
     await tester.enterText(find.byType(TextField).at(1), 'password123');
-    await tester.tap(find.text('Login'));
+    await tester.tap(find.text('Log in'));
     await tester.pumpAndSettle();
 
     expect(authService.emailPasswordLoginCalls, 1);
@@ -85,23 +101,165 @@ void main() {
   ) async {
     final FakeAuthService authService = FakeAuthService(
       onEmailPasswordSignIn: (String email, String password) async {
-        throw Exception('Invalid credentials');
+        throw FirebaseAuthException(code: 'wrong-password');
       },
     );
     final LoginViewModel viewModel = LoginViewModel(authService: authService);
-    final GoRouter router = _createRouter(viewModel: viewModel);
 
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(_app(viewModel));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).at(0), 'user@example.com');
     await tester.enterText(find.byType(TextField).at(1), 'wrong-password');
-    await tester.tap(find.text('Login'));
+    await tester.tap(find.text('Log in'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Invalid credentials'), findsOneWidget);
+    expect(find.text('Wrong email or password. Try again.'), findsOneWidget);
     expect(find.text('Home Page'), findsNothing);
 
     viewModel.dispose();
   });
+
+  testWidgets('keyboard action moves to the password, then logs in', (
+    WidgetTester tester,
+  ) async {
+    final FakeAuthService authService = FakeAuthService();
+    final LoginViewModel viewModel = LoginViewModel(authService: authService);
+    await tester.pumpWidget(_app(viewModel));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), 'user@example.com');
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.pump();
+    final TextField password = tester.widget(find.byType(TextField).at(1));
+    expect(password.focusNode!.hasFocus, isTrue);
+    expect(authService.emailPasswordLoginCalls, 0);
+
+    await tester.enterText(find.byType(TextField).at(1), 'password123');
+    await tester.testTextInput.receiveAction(TextInputAction.go);
+    await tester.pumpAndSettle();
+    expect(authService.emailPasswordLoginCalls, 1);
+    expect(find.text('Home Page'), findsOneWidget);
+
+    viewModel.dispose();
+  });
+
+  testWidgets('pastes a token and logs in with it, in Khmer', (
+    WidgetTester tester,
+  ) async {
+    String? usedToken;
+    final LoginViewModel viewModel = LoginViewModel(
+      authService: FakeAuthService(
+        onTokenSignIn: (String token) async => usedToken = token,
+      ),
+    );
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall call) async => call.method == 'Clipboard.getData'
+          ? <String, dynamic>{'text': ' aB3_-x '}
+          : null,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.pumpWidget(_app(viewModel, language: 'km'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Token'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('បិទភ្ជាប់'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ចូលប្រើ'));
+    await tester.pumpAndSettle();
+    expect(usedToken, 'aB3_-x');
+
+    viewModel.dispose();
+  });
+
+  testWidgets('forgot password confirms where the link was sent', (
+    WidgetTester tester,
+  ) async {
+    final LoginViewModel viewModel = LoginViewModel(
+      authService: FakeAuthService(),
+    );
+    await tester.pumpWidget(_app(viewModel));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), 'user@example.com');
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('If user@example.com has'), findsOneWidget);
+
+    viewModel.dispose();
+  });
+
+  testWidgets('labels the controls for screen readers', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    final LoginViewModel viewModel = LoginViewModel(
+      authService: FakeAuthService(),
+    );
+    await tester.pumpWidget(_app(viewModel));
+    await tester.pumpAndSettle();
+
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    expect(
+      tester.getSemantics(find.text('Token')),
+      isSemantics(label: 'Token', isButton: true, isSelected: false),
+    );
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Hide password'), findsOneWidget);
+
+    viewModel.dispose();
+    handle.dispose();
+  });
+
+  testWidgets('the language button switches the app language', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await LocaleController.instance.setLocale(const Locale('km'));
+    final LoginViewModel viewModel = LoginViewModel(
+      authService: FakeAuthService(),
+    );
+    await tester.pumpWidget(_app(viewModel, language: 'km'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(LocaleController.instance.locale, const Locale('en'));
+    await LocaleController.instance.setLocale(const Locale('km'));
+
+    viewModel.dispose();
+  });
+
+  for (final Size size in const <Size>[Size(320, 568), Size(360, 640)]) {
+    testWidgets('error and button fit on a $size phone', (
+      WidgetTester tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.reset);
+      final LoginViewModel viewModel = LoginViewModel(
+        authService: FakeAuthService(),
+      );
+      await tester.pumpWidget(_app(viewModel, language: 'km'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('ចូលប្រើ'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+      expect(
+        tester.getRect(find.byType(ElevatedButton)).bottom,
+        lessThanOrEqualTo(size.height),
+      );
+
+      viewModel.dispose();
+    });
+  }
 }

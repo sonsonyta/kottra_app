@@ -101,7 +101,7 @@ flutter:
 
   assets:
     - assets/logo.png
-    - assets/login_header.png
+    - assets/icon_android_foreground.png
 
   shaders:
     - shaders/glass_lens.frag

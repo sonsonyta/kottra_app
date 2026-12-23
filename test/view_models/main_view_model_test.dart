@@ -44,6 +44,9 @@ class FakeFirebaseAuth implements FirebaseAuth {
 
 class FakeAuthService implements AuthServiceBase {
   @override
+  Future<void> sendPasswordResetEmail(String email) async {}
+
+  @override
   Future<void> signInWithEmailPassword({
     required String email,
     required String password,

@@ -3,8 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:kottra_app/services/notification_service.dart';
 
-/// Message shown when a Resigned or Terminated employee is signed out, or is
-/// refused at sign-in.
+/// Notice left when a Resigned or Terminated employee is signed out. The login
+/// screen shows its own translated text for it.
 const String deactivatedAccountMessage =
     'Your account is no longer active. Please contact your manager.';
 
@@ -33,6 +33,8 @@ abstract class AuthServiceBase {
   Future<void> signInWithGoogle();
 
   Future<void> signInWithEmployeeToken(String loginToken);
+
+  Future<void> sendPasswordResetEmail(String email);
 
   Future<void> signOut();
 }
@@ -99,6 +101,10 @@ class AuthService implements AuthServiceBase {
 
     await _firebaseAuth.signInWithCustomToken(customTokenValue);
   }
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) =>
+      _firebaseAuth.sendPasswordResetEmail(email: email);
 
   @override
   Future<void> signOut() async {

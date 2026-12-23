@@ -844,4 +844,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String staffCheckedInSummary(int checkedIn, int total) {
     return '$checkedIn of $total staff checked in';
   }
+
+  @override
+  String get loginWelcome => 'Welcome back';
+
+  @override
+  String get loginEmail => 'Email';
+
+  @override
+  String get loginPassword => 'Password';
+
+  @override
+  String get loginToken => 'Token';
+
+  @override
+  String get loginTokenHint => 'Employee login token';
+
+  @override
+  String get loginTokenHelp =>
+      'Ask your manager for a token. Each token works once.';
+
+  @override
+  String get loginPaste => 'Paste';
+
+  @override
+  String get loginButton => 'Log in';
+
+  @override
+  String get loginErrorMissingCredentials => 'Enter your email and password.';
+
+  @override
+  String get loginErrorMissingToken => 'Enter your login token.';
+
+  @override
+  String get loginErrorInvalidEmail =>
+      'That email address isn\'t valid. Check it and try again.';
+
+  @override
+  String get loginErrorWrongCredentials =>
+      'Wrong email or password. Try again.';
+
+  @override
+  String get loginErrorDeactivated =>
+      'Your account is no longer active. Contact your manager.';
+
+  @override
+  String get loginErrorTooManyAttempts =>
+      'Too many attempts. Wait a few minutes, then try again.';
+
+  @override
+  String get loginErrorNetwork =>
+      'Couldn\'t connect. Check your internet and try again.';
+
+  @override
+  String get loginErrorTokenInvalid =>
+      'That token isn\'t valid. Copy it again, or ask your manager for a new one.';
+
+  @override
+  String get loginErrorTokenUsed =>
+      'That token was already used. Ask your manager for a new one.';
+
+  @override
+  String get loginErrorTokenExpired =>
+      'That token has expired. Ask your manager for a new one.';
+
+  @override
+  String get loginErrorUnknown => 'Couldn\'t log in. Try again.';
+
+  @override
+  String get loginForgotPassword => 'Forgot password?';
+
+  @override
+  String get loginShowPassword => 'Show password';
+
+  @override
+  String get loginHidePassword => 'Hide password';
+
+  @override
+  String get loginInProgress => 'Please wait';
+
+  @override
+  String get loginErrorMissingEmail =>
+      'Enter your email first to get a password reset link.';
+
+  @override
+  String loginResetSent(String email) {
+    return 'If $email has an account, a link to set a new password is on its way. Check your spam folder too.';
+  }
 }

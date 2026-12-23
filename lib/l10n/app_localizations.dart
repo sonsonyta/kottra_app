@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1609,6 +1606,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{checkedIn} of {total} staff checked in'**
   String staffCheckedInSummary(int checkedIn, int total);
+
+  /// No description provided for @loginWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get loginWelcome;
+
+  /// No description provided for @loginEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get loginEmail;
+
+  /// No description provided for @loginPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get loginPassword;
+
+  /// No description provided for @loginToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Token'**
+  String get loginToken;
+
+  /// No description provided for @loginTokenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee login token'**
+  String get loginTokenHint;
+
+  /// No description provided for @loginTokenHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your manager for a token. Each token works once.'**
+  String get loginTokenHelp;
+
+  /// No description provided for @loginPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get loginPaste;
+
+  /// No description provided for @loginButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get loginButton;
+
+  /// No description provided for @loginErrorMissingCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and password.'**
+  String get loginErrorMissingCredentials;
+
+  /// No description provided for @loginErrorMissingToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your login token.'**
+  String get loginErrorMissingToken;
+
+  /// No description provided for @loginErrorInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'That email address isn\'t valid. Check it and try again.'**
+  String get loginErrorInvalidEmail;
+
+  /// No description provided for @loginErrorWrongCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password. Try again.'**
+  String get loginErrorWrongCredentials;
+
+  /// No description provided for @loginErrorDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is no longer active. Contact your manager.'**
+  String get loginErrorDeactivated;
+
+  /// No description provided for @loginErrorTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a few minutes, then try again.'**
+  String get loginErrorTooManyAttempts;
+
+  /// No description provided for @loginErrorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect. Check your internet and try again.'**
+  String get loginErrorNetwork;
+
+  /// No description provided for @loginErrorTokenInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That token isn\'t valid. Copy it again, or ask your manager for a new one.'**
+  String get loginErrorTokenInvalid;
+
+  /// No description provided for @loginErrorTokenUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'That token was already used. Ask your manager for a new one.'**
+  String get loginErrorTokenUsed;
+
+  /// No description provided for @loginErrorTokenExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'That token has expired. Ask your manager for a new one.'**
+  String get loginErrorTokenExpired;
+
+  /// No description provided for @loginErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t log in. Try again.'**
+  String get loginErrorUnknown;
+
+  /// No description provided for @loginForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get loginForgotPassword;
+
+  /// No description provided for @loginShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get loginShowPassword;
+
+  /// No description provided for @loginHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get loginHidePassword;
+
+  /// No description provided for @loginInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait'**
+  String get loginInProgress;
+
+  /// No description provided for @loginErrorMissingEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email first to get a password reset link.'**
+  String get loginErrorMissingEmail;
+
+  /// No description provided for @loginResetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} has an account, a link to set a new password is on its way. Check your spam folder too.'**
+  String loginResetSent(String email);
 }
 
 class _AppLocalizationsDelegate

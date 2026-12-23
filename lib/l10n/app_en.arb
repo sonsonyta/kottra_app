@@ -412,5 +412,37 @@
         "type": "int"
       }
     }
+  },
+  "loginWelcome": "Welcome back",
+  "loginEmail": "Email",
+  "loginPassword": "Password",
+  "loginToken": "Token",
+  "loginTokenHint": "Employee login token",
+  "loginTokenHelp": "Ask your manager for a token. Each token works once.",
+  "loginPaste": "Paste",
+  "loginButton": "Log in",
+  "loginErrorMissingCredentials": "Enter your email and password.",
+  "loginErrorMissingToken": "Enter your login token.",
+  "loginErrorInvalidEmail": "That email address isn't valid. Check it and try again.",
+  "loginErrorWrongCredentials": "Wrong email or password. Try again.",
+  "loginErrorDeactivated": "Your account is no longer active. Contact your manager.",
+  "loginErrorTooManyAttempts": "Too many attempts. Wait a few minutes, then try again.",
+  "loginErrorNetwork": "Couldn't connect. Check your internet and try again.",
+  "loginErrorTokenInvalid": "That token isn't valid. Copy it again, or ask your manager for a new one.",
+  "loginErrorTokenUsed": "That token was already used. Ask your manager for a new one.",
+  "loginErrorTokenExpired": "That token has expired. Ask your manager for a new one.",
+  "loginErrorUnknown": "Couldn't log in. Try again.",
+  "loginForgotPassword": "Forgot password?",
+  "loginShowPassword": "Show password",
+  "loginHidePassword": "Hide password",
+  "loginInProgress": "Please wait",
+  "loginErrorMissingEmail": "Enter your email first to get a password reset link.",
+  "loginResetSent": "If {email} has an account, a link to set a new password is on its way. Check your spam folder too.",
+  "@loginResetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
   }
 }
