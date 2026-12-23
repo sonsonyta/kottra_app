@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:kottra_app/models/store.dart';
 import 'package:kottra_app/models/store_user_role.dart';
 
@@ -20,6 +21,15 @@ class StoreMembership {
   final String? storeLogo;
 }
 
+/// The server couldn't be reached and this device has no saved copy of the
+/// user's stores, so whether they have any is unknown.
+class StoresUnavailableException implements Exception {
+  const StoresUnavailableException();
+
+  @override
+  String toString() => 'Stores unavailable: offline with nothing cached';
+}
+
 class StoreService {
   StoreService({FirebaseFirestore? firestore})
       : _firestore = firestore ?? FirebaseFirestore.instance;
@@ -38,15 +48,29 @@ class StoreService {
   /// their store/role in their UID and may belong to more than one store.
   ///
   /// Returns an empty list when the user isn't an active member of any store.
+  /// Throws [StoresUnavailableException] when offline with none saved.
   Future<List<StoreMembership>> findMembershipsForUid(String uid) async {
     final snapshot = await _firestore
         .collection('stores')
         .where('userIDs', arrayContains: uid)
         .get();
+    return membershipsFrom(uid, {
+      for (final doc in snapshot.docs) doc.id: doc.data(),
+    }, fromCache: snapshot.metadata.isFromCache);
+  }
 
+  /// Picks [uid]'s active memberships out of [stores] (data by store id).
+  ///
+  /// When Firestore can't connect it answers from its cache instead of
+  /// failing, so finding none there ([fromCache]) doesn't mean there are none.
+  @visibleForTesting
+  static List<StoreMembership> membershipsFrom(
+    String uid,
+    Map<String, Map<String, dynamic>> stores, {
+    required bool fromCache,
+  }) {
     final memberships = <StoreMembership>[];
-    for (final doc in snapshot.docs) {
-      final data = doc.data();
+    for (final MapEntry(key: storeId, value: data) in stores.entries) {
       final rawRoles = data['userRoles'];
       if (rawRoles is! List) continue;
 
@@ -55,7 +79,7 @@ class StoreService {
         final userRole = StoreUserRole.fromMap(Map<String, dynamic>.from(raw));
         if (userRole.uid == uid && userRole.isActive) {
           memberships.add(StoreMembership(
-            storeId: doc.id,
+            storeId: storeId,
             storeName: data['storeName'] as String?,
             userRole: userRole,
             storeLogo: _logoFrom(data),
@@ -63,6 +87,10 @@ class StoreService {
           break; // one active role per store is enough
         }
       }
+    }
+
+    if (memberships.isEmpty && fromCache) {
+      throw const StoresUnavailableException();
     }
 
     memberships.sort((a, b) =>
