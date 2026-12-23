@@ -1,5 +1,6 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:kottra_app/services/notification_service.dart';
 
@@ -30,7 +31,8 @@ abstract class AuthServiceBase {
     required String password,
   });
 
-  Future<void> signInWithGoogle();
+  /// Returns false when the user closed Google's sign-in window.
+  Future<bool> signInWithGoogle();
 
   Future<void> signInWithEmployeeToken(String loginToken);
 
@@ -52,6 +54,18 @@ class AuthService implements AuthServiceBase {
   final FirebaseFunctions _firebaseFunctions;
   final GoogleSignIn _googleSignIn;
 
+  static Future<void>? _googleInitialization;
+
+  /// Google's plugin must be initialized exactly once per app run.
+  Future<void> _initializeGoogle() async {
+    try {
+      await (_googleInitialization ??= _googleSignIn.initialize());
+    } catch (_) {
+      _googleInitialization = null;
+      rethrow;
+    }
+  }
+
   @override
   Future<void> signInWithEmailPassword({
     required String email,
@@ -64,9 +78,19 @@ class AuthService implements AuthServiceBase {
   }
 
   @override
-  Future<void> signInWithGoogle() async {
-    await _googleSignIn.initialize();
-    final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
+  Future<bool> signInWithGoogle() async {
+    await _initializeGoogle();
+    final GoogleSignInAccount googleUser;
+    try {
+      googleUser = await _googleSignIn.authenticate();
+    } on GoogleSignInException catch (error) {
+      if (error.code == GoogleSignInExceptionCode.canceled) {
+        // Android also reports a missing SHA-1 fingerprint this way.
+        debugPrint('Google sign-in canceled: ${error.description}');
+        return false;
+      }
+      rethrow;
+    }
     final GoogleSignInAuthentication googleAuth = googleUser.authentication;
 
     final AuthCredential credential = GoogleAuthProvider.credential(
@@ -74,6 +98,7 @@ class AuthService implements AuthServiceBase {
     );
 
     await _firebaseAuth.signInWithCredential(credential);
+    return true;
   }
 
   @override

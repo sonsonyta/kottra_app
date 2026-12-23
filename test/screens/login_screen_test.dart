@@ -18,7 +18,7 @@ class FakeAuthService implements AuthServiceBase {
   });
 
   Future<void> Function(String email, String password)? onEmailPasswordSignIn;
-  Future<void> Function()? onGoogleSignIn;
+  Future<bool> Function()? onGoogleSignIn;
   Future<void> Function(String token)? onTokenSignIn;
 
   int emailPasswordLoginCalls = 0;
@@ -33,7 +33,8 @@ class FakeAuthService implements AuthServiceBase {
   }
 
   @override
-  Future<void> signInWithGoogle() async => onGoogleSignIn?.call();
+  Future<bool> signInWithGoogle() async =>
+      await onGoogleSignIn?.call() ?? true;
 
   @override
   Future<void> signInWithEmployeeToken(String loginToken) async =>
@@ -175,6 +176,46 @@ void main() {
     await tester.tap(find.text('ចូលប្រើ'));
     await tester.pumpAndSettle();
     expect(usedToken, 'aB3_-x');
+
+    viewModel.dispose();
+  });
+
+  testWidgets('Google login: closing it stays here, finishing it goes home', (
+    WidgetTester tester,
+  ) async {
+    bool finishes = false;
+    final LoginViewModel viewModel = LoginViewModel(
+      authService: FakeAuthService(onGoogleSignIn: () async => finishes),
+    );
+    await tester.pumpWidget(_app(viewModel));
+    await tester.pumpAndSettle();
+
+    final Finder button = find.text('Continue with Google');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(button, findsOneWidget);
+    expect(find.byIcon(Icons.error_outline_rounded), findsNothing);
+
+    finishes = true;
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('Home Page'), findsOneWidget);
+
+    viewModel.dispose();
+  });
+
+  testWidgets('Google is not offered for token login', (
+    WidgetTester tester,
+  ) async {
+    final LoginViewModel viewModel = LoginViewModel(
+      authService: FakeAuthService(),
+    );
+    await tester.pumpWidget(_app(viewModel));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Token'));
+    await tester.pumpAndSettle();
+    expect(find.text('Continue with Google'), findsNothing);
 
     viewModel.dispose();
   });

@@ -13,7 +13,7 @@ class FakeAuthService implements AuthServiceBase {
   });
 
   Future<void> Function(String email, String password)? onEmailPasswordSignIn;
-  Future<void> Function()? onGoogleSignIn;
+  Future<bool> Function()? onGoogleSignIn;
   Future<void> Function(String token)? onTokenSignIn;
   Future<void> Function(String email)? onPasswordReset;
 
@@ -36,9 +36,9 @@ class FakeAuthService implements AuthServiceBase {
   }
 
   @override
-  Future<void> signInWithGoogle() async {
+  Future<bool> signInWithGoogle() async {
     googleLoginCalls++;
-    await onGoogleSignIn?.call();
+    return await onGoogleSignIn?.call() ?? true;
   }
 
   @override
@@ -109,6 +109,29 @@ void main() {
       expect(authService.tokenLoginCalls, 1);
       expect(authService.lastToken, 'employee-token');
       expect(viewModel.error, isNull);
+
+      viewModel.dispose();
+    });
+
+    test('logs in with Google', () async {
+      final FakeAuthService authService = FakeAuthService();
+      final LoginViewModel viewModel = LoginViewModel(authService: authService);
+
+      expect(await viewModel.loginWithGoogle(), isTrue);
+      expect(authService.googleLoginCalls, 1);
+      expect(viewModel.error, isNull);
+
+      viewModel.dispose();
+    });
+
+    test('closing the Google window is not an error', () async {
+      final LoginViewModel viewModel = LoginViewModel(
+        authService: FakeAuthService(onGoogleSignIn: () async => false),
+      );
+
+      expect(await viewModel.loginWithGoogle(), isFalse);
+      expect(viewModel.error, isNull);
+      expect(viewModel.isLoading, isFalse);
 
       viewModel.dispose();
     });

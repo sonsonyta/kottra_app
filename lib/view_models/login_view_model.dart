@@ -105,10 +105,13 @@ class LoginViewModel extends ChangeNotifier {
     });
   }
 
+  /// False without an [error] when the user closed Google's window.
   Future<bool> loginWithGoogle() async {
-    return _runAuthAction(() async {
-      await _authService.signInWithGoogle();
+    bool signedIn = false;
+    final bool succeeded = await _runAuthAction(() async {
+      signedIn = await _authService.signInWithGoogle();
     });
+    return succeeded && signedIn;
   }
 
   Future<bool> loginWithToken() async {

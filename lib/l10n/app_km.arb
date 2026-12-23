@@ -289,6 +289,8 @@
   "loginErrorTokenUsed": "Token នេះត្រូវបានប្រើរួចហើយ។ សូមសុំ Token ថ្មីពីអ្នកគ្រប់គ្រង។",
   "loginErrorTokenExpired": "Token នេះផុតកំណត់ហើយ។ សូមសុំ Token ថ្មីពីអ្នកគ្រប់គ្រង។",
   "loginErrorUnknown": "មិនអាចចូលប្រើបានទេ។ សូមព្យាយាមម្តងទៀត។",
+  "loginOr": "ឬ",
+  "loginGoogle": "បន្តជាមួយ Google",
   "loginForgotPassword": "ភ្លេចពាក្យសម្ងាត់?",
   "loginShowPassword": "បង្ហាញពាក្យសម្ងាត់",
   "loginHidePassword": "លាក់ពាក្យសម្ងាត់",

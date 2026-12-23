@@ -926,6 +926,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginErrorUnknown => 'Couldn\'t log in. Try again.';
 
   @override
+  String get loginOr => 'or';
+
+  @override
+  String get loginGoogle => 'Continue with Google';
+
+  @override
   String get loginForgotPassword => 'Forgot password?';
 
   @override

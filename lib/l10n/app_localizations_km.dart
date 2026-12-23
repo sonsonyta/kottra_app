@@ -918,6 +918,12 @@ class AppLocalizationsKm extends AppLocalizations {
   String get loginErrorUnknown => 'មិនអាចចូលប្រើបានទេ។ សូមព្យាយាមម្តងទៀត។';
 
   @override
+  String get loginOr => 'ឬ';
+
+  @override
+  String get loginGoogle => 'បន្តជាមួយ Google';
+
+  @override
   String get loginForgotPassword => 'ភ្លេចពាក្យសម្ងាត់?';
 
   @override

@@ -446,6 +446,8 @@
   "loginErrorTokenUsed": "That token was already used. Ask your manager for a new one.",
   "loginErrorTokenExpired": "That token has expired. Ask your manager for a new one.",
   "loginErrorUnknown": "Couldn't log in. Try again.",
+  "loginOr": "or",
+  "loginGoogle": "Continue with Google",
   "loginForgotPassword": "Forgot password?",
   "loginShowPassword": "Show password",
   "loginHidePassword": "Hide password",

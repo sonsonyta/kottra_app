@@ -1745,6 +1745,18 @@ abstract class AppLocalizations {
   /// **'Couldn\'t log in. Try again.'**
   String get loginErrorUnknown;
 
+  /// No description provided for @loginOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get loginOr;
+
+  /// No description provided for @loginGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get loginGoogle;
+
   /// No description provided for @loginForgotPassword.
   ///
   /// In en, this message translates to:

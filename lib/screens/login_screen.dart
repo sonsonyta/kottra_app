@@ -6,6 +6,7 @@ import 'package:kottra_app/screens/tabs/settings_sections.dart';
 import 'package:kottra_app/screens/tabs/tab_colors.dart';
 import 'package:kottra_app/theme/locale_controller.dart';
 import 'package:kottra_app/view_models/login_view_model.dart';
+import 'package:kottra_app/widgets/google_logo.dart';
 
 const BorderRadius _fieldRadius = BorderRadius.all(Radius.circular(12));
 const Duration _resizeDuration = Duration(milliseconds: 200);
@@ -61,11 +62,15 @@ class _LoginScreenState extends State<LoginScreen> {
     });
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit() => _logIn(
+    _showTokenLogin
+        ? _viewModel.loginWithToken
+        : _viewModel.loginWithEmailPassword,
+  );
+
+  Future<void> _logIn(Future<bool> Function() action) async {
     FocusScope.of(context).unfocus();
-    final bool isSuccess = _showTokenLogin
-        ? await _viewModel.loginWithToken()
-        : await _viewModel.loginWithEmailPassword();
+    final bool isSuccess = await action();
     if (!mounted || !isSuccess) {
       return;
     }
@@ -190,6 +195,13 @@ class _LoginScreenState extends State<LoginScreen> {
           ],
           const SizedBox(height: 16),
           _buildSubmitButton(l10n, c),
+          // Employees log in with a token; Google is for store users.
+          if (!_showTokenLogin) ...[
+            const SizedBox(height: 12),
+            _buildOrDivider(l10n, c),
+            const SizedBox(height: 12),
+            _buildGoogleButton(l10n, c),
+          ],
         ],
       ),
     );
@@ -410,6 +422,39 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             )
           : Text(l10n.loginButton),
+    );
+  }
+
+  Widget _buildOrDivider(AppLocalizations l10n, AppColors c) {
+    return Row(
+      spacing: 12,
+      children: [
+        Expanded(child: Divider(height: 1, color: c.divider)),
+        Text(
+          l10n.loginOr,
+          style: TextStyle(fontSize: 12, color: c.textSecondary),
+        ),
+        Expanded(child: Divider(height: 1, color: c.divider)),
+      ],
+    );
+  }
+
+  Widget _buildGoogleButton(AppLocalizations l10n, AppColors c) {
+    return OutlinedButton.icon(
+      onPressed: _viewModel.isLoading
+          ? null
+          : () => _logIn(_viewModel.loginWithGoogle),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: c.textPrimary,
+        minimumSize: const Size.fromHeight(52),
+        shape: const StadiumBorder(),
+        side: BorderSide(color: c.fieldBorder),
+        textStyle: Theme.of(
+          context,
+        ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+      ),
+      icon: const GoogleLogo(),
+      label: Text(l10n.loginGoogle),
     );
   }
 
