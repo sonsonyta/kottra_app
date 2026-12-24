@@ -120,7 +120,7 @@ class ManagementHomeTab extends StatelessWidget {
                 subtitle: l10n.leaveRequestsSubtitle,
                 badge: viewModel.pendingLeaveCount,
                 color: c,
-                onTap: () => viewModel.setNavIndex(2),
+                onTap: () => viewModel.openRequests(RequestsSection.leave),
               ),
               const SizedBox(height: 12),
               _ManageActionCard(
@@ -131,7 +131,7 @@ class ManagementHomeTab extends StatelessWidget {
                 subtitle: l10n.lateExcusesSubtitle,
                 badge: viewModel.pendingLateExcuseCount,
                 color: c,
-                onTap: () => viewModel.setNavIndex(2),
+                onTap: () => viewModel.openRequests(RequestsSection.late),
               ),
               if (FeatureFlags.enableEarlyLeave) ...[
                 const SizedBox(height: 12),
@@ -143,7 +143,7 @@ class ManagementHomeTab extends StatelessWidget {
                   subtitle: l10n.earlyLeaveSubtitle,
                   badge: viewModel.pendingEarlyLeaveCount,
                   color: c,
-                  onTap: () => viewModel.setNavIndex(2),
+                  onTap: () => viewModel.openRequests(RequestsSection.earlyLeave),
                 ),
               ],
               if (FeatureFlags.enableSalaryAdvance) ...[
@@ -156,7 +156,7 @@ class ManagementHomeTab extends StatelessWidget {
                   subtitle: l10n.salaryAdvancesSubtitle,
                   badge: viewModel.pendingAdvanceCount,
                   color: c,
-                  onTap: () => viewModel.setNavIndex(2),
+                  onTap: () => viewModel.openRequests(RequestsSection.advance),
                 ),
               ],
               const SizedBox(height: 12),

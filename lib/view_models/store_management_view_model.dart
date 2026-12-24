@@ -31,6 +31,22 @@ import 'package:kottra_app/view_models/attendance_view_model.dart'
 import 'package:kottra_app/view_models/daily_report_view_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// The sections of the management Requests tab, in display order.
+enum RequestsSection {
+  leave,
+  late,
+  earlyLeave,
+  advance;
+
+  /// The sections whose feature is turned on.
+  static List<RequestsSection> get enabled => [
+    leave,
+    late,
+    if (FeatureFlags.enableEarlyLeave) earlyLeave,
+    if (FeatureFlags.enableSalaryAdvance) advance,
+  ];
+}
+
 /// Backs the management dashboard for a single store the manager/owner selected.
 /// Streams that store's attendance (for a chosen day), leave requests,
 /// late-excuse requests and salary advances, and exposes the approve/reject
@@ -445,6 +461,24 @@ class StoreManagementViewModel extends ChangeNotifier {
   void setNavIndex(int index) {
     if (_navIndex == index) return;
     _navIndex = index;
+    notifyListeners();
+  }
+
+  RequestsSection _requestsSection = RequestsSection.leave;
+
+  /// The section showing on the Requests tab.
+  RequestsSection get requestsSection => _requestsSection;
+
+  /// Records the section the user moved to on the Requests tab itself. Doesn't
+  /// notify, as that tab is already showing it.
+  void onRequestsSectionChanged(RequestsSection section) {
+    _requestsSection = section;
+  }
+
+  /// Opens the Requests tab on [section].
+  void openRequests(RequestsSection section) {
+    _requestsSection = section;
+    _navIndex = 2;
     notifyListeners();
   }
 
